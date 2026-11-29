@@ -12,7 +12,7 @@ import seaborn as sns
 import streamlit as st
 
 from core import (BRAND, BRANCH_COLORS, LATE_MIN, STATION_COLORS, TARGETS, Ctx, banners, card_header, chart,
-                  delta_pill, insights, kpi_card, num, rp, style)
+                  delta_pill, insights, kpi_card, num, rp, rp_short, style)
 
 GRAN_TXT = {"D": "harian", "W": "mingguan", "M": "bulanan"}
 DAYS_ID = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
@@ -77,9 +77,9 @@ def overview(c: Ctx):
         card_header("Pendapatan per kategori menu", "PB-02")
         cat = c.IC.groupby("category").revenue.sum().sort_values().reset_index()
         fig = px.bar(cat, x="revenue", y="category", orientation="h", labels={"revenue": "", "category": ""},
-                     color_discrete_sequence=[BRAND["primary"]], text=cat.revenue.map(rp))
+                     color_discrete_sequence=[BRAND["primary"]], text=cat.revenue.map(rp_short))
         fig.update_traces(textposition="outside", cliponaxis=False, marker_line_width=0)
-        fig.update_xaxes(visible=False, range=[0, cat.revenue.max() * 1.22])
+        fig.update_xaxes(visible=False, range=[0, cat.revenue.max() * 1.25])
         chart(style(fig, 300, False))
     with b, st.container(border=True):
         card_header("Ringkasan cabang", "PB-12")
@@ -226,9 +226,9 @@ def menu_profit(c: Ctx):
         card_header("10 menu dengan pendapatan tertinggi", "PB-02")
         top = m.sort_values("revenue", ascending=False).head(10).sort_values("revenue")
         fig = px.bar(top, x="revenue", y="menu_name", orientation="h", color="Status", color_discrete_map=cm,
-                     text=top.revenue.map(rp), labels={"revenue": "", "menu_name": ""})
+                     text=top.revenue.map(rp_short), labels={"revenue": "", "menu_name": ""})
         fig.update_traces(textposition="outside", cliponaxis=False)
-        fig.update_xaxes(visible=False, range=[0, top.revenue.max() * 1.25])
+        fig.update_xaxes(visible=False, range=[0, top.revenue.max() * 1.3])
         fig.update_yaxes(categoryorder="total ascending")
         chart(style(fig, 400))
     with st.container(border=True):
@@ -356,7 +356,7 @@ def branch_map(c: Ctx):
     pf = c.OC.groupby("city").agg(revenue=("revenue", "sum"), cogs=("cogs", "sum"), late=("is_late", "mean"), n=("order_id", "count")).reset_index()
     pf["profit"] = pf.revenue - pf.cogs
     pf = pf.merge(c.br, on="city")
-    pf["Pendapatan"] = pf.revenue.map(rp); pf["Laba kotor"] = pf.profit.map(rp); pf["Terlambat"] = (pf.late * 100).map(lambda v: f"{num(v)}%")
+    pf["Pendapatan"] = pf.revenue.map(rp_short); pf["Laba kotor"] = pf.profit.map(rp_short); pf["Terlambat"] = (pf.late * 100).map(lambda v: f"{num(v)}%")
     a, b = st.columns([3, 2], gap="medium")
     with a, st.container(border=True):
         hc, sc = st.columns([3, 2])

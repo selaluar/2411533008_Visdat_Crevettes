@@ -52,6 +52,10 @@ def num(x, d=1):
     return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def rp_short(x):
+    return f"Rp{num(x / 1e9, 2)} M" if abs(x) >= 1e9 else f"Rp{num(x / 1e6, 1)} jt"
+
+
 def rp(x):
     if abs(x) >= 1e9:
         return f"Rp{num(x / 1e9, 2)} miliar"
