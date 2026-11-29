@@ -66,7 +66,7 @@ def rp(x):
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .greet, .ptitle, .prange {{ font-family: Inter, system-ui, sans-serif; }}
+.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .chip {{ font-family: Inter, system-ui, sans-serif; }}
 .stApp {{ background: {BRAND['bg']}; }}
 .block-container {{ padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1400px; }}
 header[data-testid="stHeader"] {{ background: #fff; border-bottom: 1px solid {BRAND['line']}; }}
@@ -80,26 +80,43 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 .card-h span {{ font-size: 12px; color:{BRAND['muted']}; white-space:nowrap; }}
 .card-sub {{ font-size: 12.5px; color:{BRAND['muted']}; margin:0 0 4px; }}
 
-/* toolbar halaman */
-.greet {{ font-size: 12.5px; color:{BRAND['muted']}; margin:0; }}
-.ptitle {{ font-size: 26px; font-weight: 700; color:{BRAND['ink']}; margin:0; line-height:1.2; }}
-.prange {{ font-size: 12.5px; color:{BRAND['muted']}; text-align:right; line-height:1.45; }}
+/* kepala halaman */
+.phead {{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px 24px; flex-wrap:wrap; margin-bottom:2px; }}
+.ptitle {{ font-size: 24px; font-weight: 700; color:{BRAND['ink']}; margin:0; line-height:1.2; }}
+.psub {{ font-size: 13px; color:{BRAND['muted']}; margin:2px 0 0; }}
+.prange {{ font-size: 12.5px; color:{BRAND['muted']}; text-align:right; line-height:1.6; }}
 .prange b {{ color:{BRAND['ink']}; font-weight:600; }}
+.chip {{ display:inline-block; background:#FDEFE9; color:{BRAND['accent_dark']}; font-weight:600; font-size:12px; padding:1px 10px; border-radius:999px; margin-right:4px; }}
 @media (max-width: 900px) {{ .prange {{ text-align:left; }} }}
 
-/* pilihan periode: grup biru laut, yang aktif coral */
-[role="radiogroup"][aria-label="Periode"] {{ background:{BRAND['primary']}; padding:4px; border-radius:12px; gap:4px;
-    box-shadow:0 2px 6px rgba(11,60,93,.18); flex-wrap:wrap; }}
-[role="radiogroup"][aria-label="Periode"] button {{ background:transparent !important; border:0 !important; border-radius:9px !important;
-    color:#D6E4EE !important; min-height:36px; padding:0 14px; font-weight:500; }}
+/* sidebar biru laut berisi filter */
+[data-testid="stSidebar"] {{ background:linear-gradient(180deg,{BRAND['primary']} 0%,#082C45 100%); border-right:0; }}
+[data-testid="stSidebarUserContent"] {{ padding-top:0; }}
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {{ color:#E6EEF4; }}
+[data-testid="stSidebarCollapseButton"] *, [data-testid="stSidebarHeader"] * {{ color:#E6EEF4 !important; }}
+.sb-h {{ font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#9FC0D6; margin:12px 0 2px; font-family:Inter,sans-serif; }}
+.sb-foot {{ font-size:11.5px; color:#8FAFC4; margin-top:18px; line-height:1.5; font-family:Inter,sans-serif; }}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); }}
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill:#E6EEF4; color:#E6EEF4; }}
+[data-testid="stSidebar"] [data-baseweb="tag"] {{ background:{BRAND['accent_dark']} !important; }}
+[data-testid="stSidebar"] [data-baseweb="tag"] * {{ color:#fff !important; }}
+[data-testid="stSidebar"] [data-testid="stDateInput"] *:not(label):not(label *) {{ color:{BRAND['ink']} !important; }}
+[data-testid="stSidebar"] button[kind="secondary"] {{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#E6EEF4; }}
+[data-testid="stSidebar"] button[kind="secondary"]:hover {{ background:rgba(255,255,255,.16); border-color:#F08A68; color:#fff; }}
+
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label > div:not([data-testid]) {{ background:rgba(255,255,255,.28) !important; }}
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input:checked) > div:not([data-testid]) {{ background:{BRAND['accent']} !important; }}
+
+/* pilihan periode: kisi 2x2, yang aktif coral */
+[role="radiogroup"][aria-label="Periode"] {{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100%; }}
+[role="radiogroup"][aria-label="Periode"] button {{ background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.14) !important;
+    border-radius:10px !important; color:#D6E4EE !important; min-height:42px; width:100%; font-weight:500; padding:0 6px !important; }}
+[role="radiogroup"][aria-label="Periode"] button p {{ font-size:13.5px !important; white-space:nowrap; }}
 [role="radiogroup"][aria-label="Periode"] button * {{ color:inherit !important; }}
-[role="radiogroup"][aria-label="Periode"] button:hover {{ background:rgba(255,255,255,.10) !important; color:#fff !important; }}
+[role="radiogroup"][aria-label="Periode"] button:hover {{ background:rgba(255,255,255,.14) !important; color:#fff !important; }}
 [role="radiogroup"][aria-label="Periode"] button[data-selected="true"] {{ background:linear-gradient(135deg,{BRAND['accent']},{BRAND['accent_dark']}) !important;
-    color:#fff !important; font-weight:600; box-shadow:0 2px 8px rgba(194,65,12,.35); }}
+    border-color:transparent !important; color:#fff !important; font-weight:600; box-shadow:0 4px 12px rgba(232,96,60,.35); }}
 [role="radiogroup"][aria-label="Periode"] button:focus-visible {{ outline:2px solid #FFD8C8 !important; outline-offset:1px; }}
-div[data-testid="stPopover"] > div > button, [data-testid="stPopoverButton"] {{ background:#FDEFE9 !important; border:1px solid #F8C3AE !important;
-    color:{BRAND['accent_dark']} !important; font-weight:600; min-height:44px; border-radius:12px !important; }}
-[data-testid="stPopoverButton"] * {{ color:{BRAND['accent_dark']} !important; }}
 
 /* KPI */
 .kpi {{ background:#fff; border:1px solid {BRAND['line']}; border-radius:14px; padding:14px 16px 12px;
@@ -144,6 +161,7 @@ table.t td.n, table.t th.n {{ text-align:right; font-variant-numeric: tabular-nu
 [data-testid="stTopNavLink"][aria-current="page"] {{ background:#FDEFE9 !important; }}
 [data-testid="stTopNavLink"][aria-current="page"] * {{ color:{BRAND['accent_dark']} !important; font-weight:600; }}
 header[data-testid="stHeader"] {{ height:64px; }}
+nav[data-testid="stTopNav"] {{ justify-content:flex-end !important; }}
 
 @media (max-width: 640px) {{ .kpi .val {{ font-size:22px; }} .ptitle {{ font-size:22px; }} }}
 </style>

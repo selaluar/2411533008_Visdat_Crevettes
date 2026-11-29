@@ -37,7 +37,7 @@ def overview(c: Ctx):
          f"≥ {rp(TARGETS['rev_day'] * len(c.cities) / 3)}/hari", K["rev"] / nd >= TARGETS["rev_day"] * len(c.cities) / 3),
         ("Total Pesanan", num(K["orders"], 0), "receipt", "#FDEFE9", BRAND["accent_dark"], delta_pill(K["orders"], P.get("orders")),
          f"≥ {num(TARGETS['orders_day'] * len(c.cities) / 3, 0)}/hari", K["orders"] / nd >= TARGETS["orders_day"] * len(c.cities) / 3),
-        ("Rata-rata Waktu Persiapan", f"{num(K['prep'])} mnt", "clock", "#EEF4FB", BRAND["sky"],
+        ("Waktu Persiapan", f"{num(K['prep'])} mnt", "clock", "#EEF4FB", BRAND["sky"],
          delta_pill(K["prep"], P.get("prep"), good_up=False), "≤ 15 mnt", K["prep"] <= TARGETS["prep"]),
         ("Pesanan Terlambat", f"{num(K['late'])}%", "alert", "#FDECEC", BRAND["danger"],
          delta_pill(K["late"], P.get("late"), good_up=False, unit="pt"), "< 20%", K["late"] < TARGETS["late"]),

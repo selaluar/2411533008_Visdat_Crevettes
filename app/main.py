@@ -13,9 +13,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import core  # noqa: E402
 import views  # noqa: E402
 
-st.set_page_config(page_title="Crevettes Dashboard", page_icon=str(core.ASSETS / "favicon.png"), layout="wide")
+st.set_page_config(page_title="Crevettes Dashboard", page_icon=str(core.ASSETS / "favicon.png"), layout="wide",
+                   initial_sidebar_state="expanded")
 st.html(core.CSS)
-st.logo(str(core.ASSETS / "favicon.png"), size="large", icon_image=str(core.ASSETS / "favicon.png"))
 
 data = core.load_data()
 br, menu = data[0], data[1]
@@ -51,27 +51,30 @@ def render_toolbar(title, sub):
 
     icons = {"7 Hari": ":material/view_week:", "30 Hari": ":material/calendar_month:",
              "1 Tahun": ":material/date_range:", "Selama ini": ":material/all_inclusive:"}
-    left, info = st.columns([5.6, 4.4], vertical_alignment="center", gap="small")
-    bar = left.container(horizontal=True, vertical_alignment="center", gap="small")
-    with bar:
+    dmin, dmax = data[2].date.min().date(), data[2].date.max().date()
+    with st.sidebar:
+        st.image(str(core.ASSETS / "logo_crevettes_light.png"), width="stretch")
+        st.html('<div class="sb-h">Periode</div>')
         st.segmented_control("Periode", list(core.PERIODS), key="period_w", default=ss.period,
                              format_func=lambda p: f"{icons[p]} {p}", label_visibility="collapsed",
                              disabled=ss.custom_on, on_change=lambda: ss.update(period=ss.period_w or ss.period))
-        with st.popover("Filter", icon=":material/tune:", width="content"):
-            st.multiselect("Cabang", list(core.BRANCH_COLORS), key="cities_w", default=ss.cities,
-                           on_change=lambda: ss.update(cities=ss.cities_w))
-            st.multiselect("Kategori menu", sorted(menu.category.unique()), key="cats_w", default=ss.cats,
-                           on_change=lambda: ss.update(cats=ss.cats_w))
-            dmin, dmax = data[2].date.min().date(), data[2].date.max().date()
-            st.toggle("Rentang tanggal khusus", key="custom_w", value=ss.custom_on,
-                      on_change=lambda: ss.update(custom_on=ss.custom_w))
-            if ss.custom_on:
-                st.date_input("Tanggal", key="range_w", value=ss.get("range", (dmax.replace(day=1), dmax)),
-                              min_value=dmin, max_value=dmax, on_change=lambda: ss.update(range=ss.range_w))
-            if st.button("Reset filter", icon=":material/restart_alt:", width="stretch"):
-                for k in ["cities", "cats", "custom_on", "range", "cities_w", "cats_w", "custom_w", "range_w"]:
-                    ss.pop(k, None)
-                st.rerun()
+        st.toggle("Rentang tanggal khusus", key="custom_w", value=ss.custom_on,
+                  on_change=lambda: ss.update(custom_on=ss.custom_w))
+        if ss.custom_on:
+            st.date_input("Tanggal", key="range_w", value=ss.get("range", (dmax.replace(day=1), dmax)),
+                          min_value=dmin, max_value=dmax, on_change=lambda: ss.update(range=ss.range_w),
+                          label_visibility="collapsed")
+        st.html('<div class="sb-h">Cabang</div>')
+        st.multiselect("Cabang", list(core.BRANCH_COLORS), key="cities_w", default=ss.cities,
+                       on_change=lambda: ss.update(cities=ss.cities_w), label_visibility="collapsed")
+        st.html('<div class="sb-h">Kategori menu</div>')
+        st.multiselect("Kategori menu", sorted(menu.category.unique()), key="cats_w", default=ss.cats,
+                       on_change=lambda: ss.update(cats=ss.cats_w), label_visibility="collapsed")
+        if st.button("Reset filter", icon=":material/restart_alt:", width="stretch"):
+            for k in ["period", "cities", "cats", "custom_on", "range", "period_w", "cities_w", "cats_w", "custom_w", "range_w"]:
+                ss.pop(k, None)
+            st.rerun()
+        st.html('<div class="sb-foot">Data sintetis 1 Sep 2025 – 29 Nov 2026<br>Arya Pratama Hendri · 2411533008</div>')
 
     if not ss.cities or not ss.cats:
         st.warning("Pilih minimal satu cabang dan satu kategori menu di tombol **Filter**.")
@@ -90,9 +93,10 @@ def render_toolbar(title, sub):
         extra.append(", ".join(ss.cities))
     if len(ss.cats) < menu.category.nunique():
         extra.append(f"{len(ss.cats)} kategori")
-    info.html(f'<div class="prange"><b>{views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}</b>'
-              f'{" · " + " · ".join(extra) if extra else " · semua cabang"}<br>'
-              f'{sub}{" Dibandingkan dengan " + str(ctx.n_days) + " hari sebelumnya." if ctx.Kprev else ""}</div>')
+    st.html(f'<div class="phead"><div><p class="ptitle">{title}</p><p class="psub">{sub}</p></div>'
+            f'<div class="prange"><span class="chip">{label}</span> <b>{views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}</b>'
+            f'{" · " + " · ".join(extra) if extra else " · semua cabang"}'
+            f'{"<br>dibandingkan dengan " + str(ctx.n_days) + " hari sebelumnya" if ctx.Kprev else ""}</div></div>')
 
 
 pg = st.navigation([make_page(k) for k in PAGES], position="top")
