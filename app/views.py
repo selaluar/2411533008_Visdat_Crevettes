@@ -20,7 +20,7 @@ BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "
 
 
 def period_series(c: Ctx, df, col, how="sum", by="city"):
-    g = df.set_index("date").groupby([pd.Grouper(freq=c.gran if c.gran != "W" else "W-MON", label="left", closed="left"), by])[col]
+    g = df.set_index("date").groupby([pd.Grouper(freq={"D": "D", "W": "W-MON", "M": "MS"}[c.gran], label="left", closed="left"), by])[col]
     return (g.sum() if how == "sum" else g.mean()).reset_index()
 
 
@@ -90,7 +90,7 @@ def overview(c: Ctx):
             r = g.loc[city]
             name = c.br.set_index("city").branch_name[city]
             html += (f'<div class="bcard" style="--c:{BRANCH_COLORS[city]}"><div class="nm">{name}</div><div class="ct">{city}</div>'
-                     f'<div class="rw"><span>Pendapatan</span><b>{rp(r.rev)}</b></div>'
+                     f'<div class="rw"><span>Omzet</span><b>{rp(r.rev).replace(" miliar", " M")}</b></div>'
                      f'<div class="rw"><span>Pesanan</span><b>{num(r.n, 0)}</b></div>'
                      f'<div class="rw"><span>Terlambat</span><b>{num(r.late * 100)}%</b></div>'
                      f'<div class="rw"><span>Rating</span><b>{num(rt.get(city, np.nan), 2)}</b></div></div>')

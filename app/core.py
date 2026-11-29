@@ -108,7 +108,7 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 .bcard {{ border:1px solid {BRAND['line']}; border-left:4px solid var(--c); border-radius:12px; padding:12px 14px; background:#fff; height:100%; }}
 .bcard .nm {{ font-weight:600; font-size:14.5px; color:{BRAND['ink']}; }} .bcard .ct {{ font-size:12px; color:{BRAND['muted']}; margin-bottom:8px; }}
 .bcard .rw {{ display:flex; justify-content:space-between; font-size:12.5px; color:{BRAND['neutral']}; padding:2px 0; }}
-.bcard .rw b {{ color:{BRAND['ink']}; }}
+.bcard .rw b {{ color:{BRAND['ink']}; white-space:nowrap; }}
 table.t {{ width:100%; border-collapse:collapse; font-size:13px; }}
 table.t th {{ text-align:left; color:{BRAND['muted']}; font-weight:500; padding:8px 10px; border-bottom:1px solid {BRAND['line']}; }}
 table.t td {{ padding:9px 10px; border-bottom:1px solid #F1F3F5; color:{BRAND['ink']}; }}
