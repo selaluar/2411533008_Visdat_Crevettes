@@ -18,7 +18,7 @@ BRAND = {
     "success": "#2F855A", "warning": "#B7791F", "danger": "#C53030", "neutral": "#4A5568",
     "ink": "#1F2933", "muted": "#6B7280", "line": "#E5E7EB", "bg": "#F6F7F9",
 }
-BRANCH_COLORS = {"Padang": BRAND["primary"], "Pariaman": BRAND["accent"], "Bukittinggi": BRAND["sky"]}
+BRANCH_COLORS = {"Padang": "#2A9D8F", "Pariaman": "#E07A5F", "Bukittinggi": "#4A77A8"}
 STATION_COLORS = {"grill": BRAND["accent"], "wok": BRAND["primary"], "fryer": BRAND["sky"], "bar": "#9AA5B1", "cold": "#CBD2D9"}
 LATE_MIN, DINE_MIN = 20, 60
 PERIODS = {"7 Hari": 7, "30 Hari": 30, "1 Tahun": 365, "Selama ini": None}
@@ -107,6 +107,21 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label > div:not([data-testid]) {{ background:rgba(255,255,255,.28) !important; }}
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input:checked) > div:not([data-testid]) {{ background:{BRAND['accent']} !important; }}
 
+/* tombol buka/tutup sidebar: besar, jelas, di tengah */
+[data-testid="stSidebarHeader"] {{ justify-content:center !important; padding:14px 0 2px !important; height:auto !important; }}
+[data-testid="stLogoSpacer"] {{ display:none !important; }}
+[data-testid="stSidebarCollapseButton"] {{ display:block !important; visibility:visible !important; opacity:1 !important; margin:0 auto; }}
+[data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {{ width:46px !important; height:46px !important;
+    border-radius:14px !important; display:inline-flex !important; align-items:center; justify-content:center; cursor:pointer;
+    transition:background .15s, transform .15s; }}
+[data-testid="stSidebarCollapseButton"] button {{ background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.22) !important; }}
+[data-testid="stSidebarCollapseButton"] button:hover {{ background:{BRAND['accent']} !important; border-color:{BRAND['accent']} !important; transform:scale(1.05); }}
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"], [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {{
+    font-size:28px !important; color:#fff !important; }}
+[data-testid="stExpandSidebarButton"] {{ background:{BRAND['primary']} !important; box-shadow:0 4px 12px rgba(11,60,93,.3); margin-left:8px; }}
+[data-testid="stExpandSidebarButton"]:hover {{ background:{BRAND['accent']} !important; transform:scale(1.05); }}
+[data-testid="stSidebarCollapseButton"] button:focus-visible, [data-testid="stExpandSidebarButton"]:focus-visible {{ outline:3px solid #FFD8C8 !important; outline-offset:2px; }}
+
 /* pilihan cabang: kartu dengan lencana ikon */
 [role="radiogroup"][aria-label="Cabang"] {{ display:flex !important; flex-direction:column; gap:6px; width:100% !important; max-width:none !important; }}
 [role="radiogroup"][aria-label="Cabang"] button {{ width:100%; min-height:52px; justify-content:space-between !important; padding:8px 12px 8px 8px !important;
@@ -121,9 +136,9 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 [data-testid="stSidebar"] [data-testid="stButtonGroup"] {{ width:100% !important; }}
 [data-testid="stSidebar"] [data-testid="stButtonGroup"] > div {{ width:100% !important; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(1) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F08A68,{BRAND['accent_dark']}); }}
-[role="radiogroup"][aria-label="Cabang"] button:nth-child(2) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#3A86B8,#1F5F8B); }}
-[role="radiogroup"][aria-label="Cabang"] button:nth-child(3) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F3A07F,{BRAND['accent']}); }}
-[role="radiogroup"][aria-label="Cabang"] button:nth-child(4) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#8CC6DE,{BRAND['sky']}); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(2) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#3BB5A6,#2A9D8F); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(3) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F0A089,#E07A5F); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(4) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#6E97C4,#4A77A8); }}
 [role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#9FC0D6; white-space:nowrap; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(1)::after {{ content:"3 lokasi"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(2)::after {{ content:"Pantai Purus"; }}
@@ -156,17 +171,19 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 .kpi .ico {{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; flex:none; }}
 .kpi .foot {{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }}
 .pill {{ font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; }}
-.pill.up {{ background:#E7F5EC; color:{BRAND['success']}; }} .pill.down {{ background:#FDECEC; color:{BRAND['danger']}; }}
+.pill.up {{ background:#DCFCE7; color:#16A34A; }} .pill.down {{ background:#FEE2E2; color:#DC2626; }}
 .pill.flat {{ background:#F1F3F5; color:{BRAND['neutral']}; }}
-.tgt {{ font-size:11.5px; white-space:nowrap; }} .tgt.ok {{ color:{BRAND['success']}; }} .tgt.bad {{ color:{BRAND['danger']}; }}
+.tgt {{ font-size:11.5px; white-space:nowrap; color:#64748B; }} .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
+.tgt.ok i {{ color:#16A34A; }} .tgt.bad i {{ color:#DC2626; }}
 
 /* banner peringatan */
 .banner {{ display:flex; gap:10px; align-items:flex-start; border-radius:10px; padding:10px 14px; margin-bottom:8px;
            font-size:13.5px; line-height:1.45; border:1px solid; }}
 .banner img {{ flex:none; margin-top:1px; }}
-.banner.danger {{ background:#FEF3F2; border-color:#FBD5D2; color:#7A271A; }}
-.banner.warning {{ background:#FFF8E6; border-color:#F7E2A8; color:#7A4D06; }}
-.banner.success {{ background:#ECFDF3; border-color:#C6EFD6; color:#14532D; }}
+.banner.danger {{ background:#FEF2F2; border-color:#FECACA; border-left:4px solid #DC2626; color:#7F1D1D; }}
+.banner.warning {{ background:#FFFBEB; border-color:#FDE68A; border-left:4px solid #D97706; color:#78350F; }}
+.banner.danger b {{ color:#B91C1C; }} .banner.warning b {{ color:#B45309; }}
+.banner.success {{ background:#ECFDF3; border-color:#C6EFD6; border-left:4px solid #16A34A; color:#14532D; }}
 .banner b {{ font-weight:600; }}
 .banner a {{ color:inherit; font-weight:600; margin-left:4px; white-space:nowrap; }}
 
@@ -310,7 +327,7 @@ def insights(c: Ctx):
     out = []
     low = c.menu[(c.menu.margin < .25) & c.menu.category.isin(c.cats)].sort_values("margin")
     if len(low):
-        out.append(("danger", "Low Margin Alert",
+        out.append(("warning", "Low Margin Alert",
                     f"{len(low)} menu bermargin di bawah 25%: " + ", ".join(f"{r.menu_name} ({r.margin*100:.0f}%)" for r in low.itertuples()) + ".",
                     "menu", "Tinjau menu"))
     sl = c.OC.groupby("station").is_late.mean().mul(100)
@@ -334,14 +351,14 @@ def insights(c: Ctx):
     if len(l7) and l7.rating.mean() < 3.5:
         out.append(("danger", "Rating Drop Alert", f"Rata-rata rating 7 hari terakhir {num(l7.rating.mean(), 2)} (batas 3,5).",
                     "customers", "Baca ulasan"))
-    return out
+    return sorted(out, key=lambda x: {"danger": 0, "warning": 1, "success": 2}[x[0]])
 
 
 def banners(items, only=None, limit=None):
     sel = [x for x in items if not only or x[1] in only][:limit]
     if not sel and only:
         sel = [("success", "Aman", "Tidak ada aturan bisnis yang terlanggar pada filter ini.", None, None)]
-    color = {"danger": BRAND["danger"], "warning": BRAND["warning"], "success": BRAND["success"]}
+    color = {"danger": "#DC2626", "warning": "#D97706", "success": "#16A34A"}
     ico = {"danger": "alert", "warning": "alert", "success": "check"}
     html = ""
     for lvl, title, text, link, cta in sel:
@@ -370,7 +387,7 @@ def delta_pill(cur, prev, good_up=True, unit="%"):
 def kpi_card(label, value, ic, tint, ic_color, pill, target_txt, ok):
     return (f'<div class="kpi"><div class="kpi-top"><div><div class="lbl">{label}</div><div class="val">{value}</div></div>'
             f'<div class="ico" style="background:{tint}">{icon(ic, ic_color)}</div></div>'
-            f'<div class="foot">{pill}<span class="tgt {"ok" if ok else "bad"}">{"✓" if ok else "✗"} target {target_txt}</span></div></div>')
+            f'<div class="foot">{pill}<span class="tgt {"ok" if ok else "bad"}"><i>{"✓" if ok else "✗"}</i> target {target_txt}</span></div></div>')
 
 
 def card_header(title, note="", sub=""):
