@@ -1,0 +1,25 @@
+menu_id,menu_name,category,station,price,food_cost
+M01,Udang Bakar Madu,Udang,grill,68000,36000
+M02,Udang Saus Padang,Udang,wok,72000,41000
+M03,Udang Goreng Tepung,Udang,fryer,58000,27000
+M04,Udang Galah Bakar,Udang,grill,145000,112000
+M05,Crevettes à l'Ail (Udang Bawang Putih),Udang,wok,78000,40000
+M06,Ikan Kakap Bakar,Ikan,grill,95000,58000
+M07,Ikan Nila Goreng Sambal Lado,Ikan,fryer,52000,22000
+M08,Gulai Kepala Ikan,Ikan,wok,88000,49000
+M09,Cumi Goreng Tepung,Cumi & Kerang,fryer,55000,24000
+M10,Cumi Bakar Kecap,Cumi & Kerang,grill,62000,33000
+M11,Kerang Hijau Saus Tiram,Cumi & Kerang,wok,48000,21000
+M12,Kepiting Saus Padang,Kepiting & Lobster,wok,185000,146000
+M13,Kepiting Lada Hitam,Kepiting & Lobster,wok,185000,141000
+M14,Lobster Thermidor,Kepiting & Lobster,grill,325000,262000
+M15,Nasi Putih,Nasi & Pendamping,cold,8000,2500
+M16,Nasi Goreng Seafood,Nasi & Pendamping,wok,45000,19000
+M17,Kentang Goreng,Nasi & Pendamping,fryer,25000,8000
+M18,Tumis Kangkung,Nasi & Pendamping,wok,22000,7000
+M19,Es Teh Manis,Minuman,bar,10000,2500
+M20,Es Jeruk,Minuman,bar,15000,4500
+M21,Kelapa Muda,Minuman,bar,22000,9000
+M22,Teh Talua,Minuman,bar,18000,6000
+M23,Pisang Bakar Coklat Keju,Dessert,grill,28000,10000
+M24,Es Campur Crevettes,Dessert,bar,26000,9500

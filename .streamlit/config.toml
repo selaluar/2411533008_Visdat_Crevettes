@@ -1,0 +1,22 @@
+[theme]
+base = "light"
+primaryColor = "#C2410C"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1F2933"
+borderColor = "#E5E7EB"
+baseRadius = "10px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+
+[client]
+toolbarMode = "minimal"
+
+[runner]
+magicEnabled = false
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

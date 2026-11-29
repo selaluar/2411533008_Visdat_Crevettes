@@ -1,0 +1,132 @@
+Total Revenue (Rp)                     22,132,546,000.00
+Total Orders                           75,045.00
+Avg. Order Value (Rp)                  294,923.66
+Avg. Preparation Time (mnt)            17.59
+Delayed Orders (%)                     31.43
+Occupancy Rate (%)                     19.76
+Gross Profit Margin (%)                48.64
+Food Waste (% nilai bahan terpakai)    5.76
+Food Waste (Rp)                        203,277,530.00
+Avg. Rating                            3.75
+
+Periode: 2025-09-01 10:10:00 -> 2026-11-29 21:59:00
+Cancel rate %: 2.51
+
+Late % per station:
+ station
+fryer     1.9
+grill    45.4
+wok      11.4
+Name: is_late, dtype: float64
+
+Late % peak vs non-peak:
+ peak
+False    16.1
+True     39.8
+Name: is_late, dtype: float64
+
+Avg prep per station:
+ station
+fryer    10.6
+grill    20.4
+wok      13.8
+Name: prep_time_min, dtype: float64
+
+Late % per branch x type:
+ order_type  Delivery  Dine-in  Takeaway
+branch_id                              
+BR01            21.3     34.7      21.4
+BR02            45.5     34.9      22.6
+BR03            21.0     34.4      21.9
+
+Orders per branch:
+ branch_id
+BR01    33864
+BR02    20890
+BR03    20291
+dtype: int64
+
+Revenue per branch:
+ branch_id
+BR01    9958689000
+BR02    6188125000
+BR03    5985732000
+Name: revenue, dtype: int64
+
+Menu margin <25%:
+                menu_name   price  food_cost    margin
+13     Lobster Thermidor  325000     262000  0.193846
+11  Kepiting Saus Padang  185000     146000  0.210811
+3      Udang Galah Bakar  145000     112000  0.227586
+12   Kepiting Lada Hitam  185000     141000  0.237838
+Share revenue menu margin<25%: 19.6  share gross profit: 8.8
+
+Waste per branch:
+             waste_val       use_val  pct
+branch_id                               
+BR01       67713990.0  1.601650e+09  4.2
+BR02       46294110.0  9.961542e+08  4.6
+BR03       89269430.0  9.313204e+08  9.6
+
+Stock kritis (closing<reorder) baris per branch:
+ branch_id
+BR03    1090
+dtype: int64
+Stock habis (0) per branch:
+ branch_id
+BR03    368
+dtype: int64
+
+Rating late vs on-time:
+ is_late
+False    3.97
+True     3.27
+Name: rating, dtype: float64
+Rating per branch:
+ branch_id
+BR01    3.80
+BR02    3.77
+BR03    3.66
+Name: rating, dtype: float64
+Hari: 455
+
+Revenue per bulan (jt):
+ bulan
+2025-09    1303.1
+2025-10    1346.6
+2025-11    1375.4
+2025-12    1614.7
+2026-01    1552.7
+2026-02    1244.9
+2026-03    1481.2
+2026-04    1415.5
+2026-05    1547.3
+2026-06    1564.6
+2026-07    1731.8
+2026-08    1492.0
+2026-09    1461.6
+2026-10    1512.2
+2026-11    1489.0
+Freq: M, Name: revenue, dtype: float64
+
+Avg orders/day weekday vs weekend:
+ order_datetime
+False    143.8
+True     217.7
+dtype: float64
+
+Orders per hour (avg/day):
+ hour
+10     4.9
+11    11.8
+12    21.5
+13    17.6
+14     8.1
+15     6.0
+16     6.6
+17    12.3
+18    22.5
+19    25.4
+20    19.9
+21     8.3
+dtype: float64

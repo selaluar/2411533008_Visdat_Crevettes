@@ -1,0 +1,4 @@
+branch_id,branch_name,city,latitude,longitude,n_tables,open_hour,close_hour
+BR01,Crevettes Pantai Purus,Padang,-0.9318,100.3516,20,10,22
+BR02,Crevettes Gandoriah,Pariaman,-0.6262,100.1158,14,10,22
+BR03,Crevettes Jam Gadang,Bukittinggi,-0.305,100.3693,12,10,22
