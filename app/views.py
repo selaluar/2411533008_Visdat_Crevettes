@@ -122,13 +122,13 @@ def orders(c: Ctx):
         weeks = max(c.n_days / 7, 1)
         hm = c.OC.groupby(["dow", "hour"]).size().div(weeks).unstack(fill_value=0).reindex(range(7), fill_value=0)
         fig = go.Figure(go.Heatmap(
-            z=hm.values, x=[f"{h:02d}.00" for h in hm.columns], y=DAYS_ID, xgap=3, ygap=3,
+            z=hm.values, x=[f"{h:02d}" for h in hm.columns], y=DAYS_ID, xgap=3, ygap=3,
             colorscale=[[0, "#FFF6F1"], [.35, "#F8C3AE"], [.7, BRAND["accent"]], [1, "#9A2E0C"]],
             text=np.round(hm.values, 1), texttemplate="%{text:.0f}", textfont=dict(size=11),
             hovertemplate="%{y} %{x}<br>%{z:.1f} pesanan rata-rata<extra></extra>",
             colorbar=dict(title=dict(text="pesanan", side="right"), thickness=10, len=.9, outlinewidth=0)))
         fig.update_yaxes(autorange="reversed", showgrid=False, ticks="")
-        fig.update_xaxes(ticks="", tickangle=0, tickfont=dict(size=11), type="category")
+        fig.update_xaxes(ticks="", tickangle=0, tickfont=dict(size=11), type="category", title="Jam")
         chart(style(fig, 330, False))
     with b, st.container(border=True):
         card_header("Station mana yang paling lambat?", "PB-05", "Waktu persiapan menurut station paling lambat di pesanan.")
