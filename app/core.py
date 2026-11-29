@@ -64,7 +64,7 @@ CSS = f"""
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 .kpi, .banner, .bcard, table.t, .card-h, .card-sub, .greet, .ptitle, .prange {{ font-family: Inter, system-ui, sans-serif; }}
 .stApp {{ background: {BRAND['bg']}; }}
-.block-container {{ padding-top: 4.6rem; padding-bottom: 3rem; max-width: 1400px; }}
+.block-container {{ padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1400px; }}
 header[data-testid="stHeader"] {{ background: #fff; border-bottom: 1px solid {BRAND['line']}; }}
 h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-spacing: -0.01em; }}
 
@@ -79,7 +79,23 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 /* toolbar halaman */
 .greet {{ font-size: 12.5px; color:{BRAND['muted']}; margin:0; }}
 .ptitle {{ font-size: 26px; font-weight: 700; color:{BRAND['ink']}; margin:0; line-height:1.2; }}
-.prange {{ font-size: 12.5px; color:{BRAND['muted']}; margin-top:2px; }}
+.prange {{ font-size: 12.5px; color:{BRAND['muted']}; text-align:right; line-height:1.45; }}
+.prange b {{ color:{BRAND['ink']}; font-weight:600; }}
+@media (max-width: 900px) {{ .prange {{ text-align:left; }} }}
+
+/* pilihan periode: grup biru laut, yang aktif coral */
+[role="radiogroup"][aria-label="Periode"] {{ background:{BRAND['primary']}; padding:4px; border-radius:12px; gap:4px;
+    box-shadow:0 2px 6px rgba(11,60,93,.18); flex-wrap:wrap; }}
+[role="radiogroup"][aria-label="Periode"] button {{ background:transparent !important; border:0 !important; border-radius:9px !important;
+    color:#D6E4EE !important; min-height:36px; padding:0 14px; font-weight:500; }}
+[role="radiogroup"][aria-label="Periode"] button * {{ color:inherit !important; }}
+[role="radiogroup"][aria-label="Periode"] button:hover {{ background:rgba(255,255,255,.10) !important; color:#fff !important; }}
+[role="radiogroup"][aria-label="Periode"] button[data-selected="true"] {{ background:linear-gradient(135deg,{BRAND['accent']},{BRAND['accent_dark']}) !important;
+    color:#fff !important; font-weight:600; box-shadow:0 2px 8px rgba(194,65,12,.35); }}
+[role="radiogroup"][aria-label="Periode"] button:focus-visible {{ outline:2px solid #FFD8C8 !important; outline-offset:1px; }}
+div[data-testid="stPopover"] > div > button, [data-testid="stPopoverButton"] {{ background:#FDEFE9 !important; border:1px solid #F8C3AE !important;
+    color:{BRAND['accent_dark']} !important; font-weight:600; min-height:44px; border-radius:12px !important; }}
+[data-testid="stPopoverButton"] * {{ color:{BRAND['accent_dark']} !important; }}
 
 /* KPI */
 .kpi {{ background:#fff; border:1px solid {BRAND['line']}; border-radius:14px; padding:14px 16px 12px;
@@ -118,8 +134,13 @@ table.t td.n, table.t th.n {{ text-align:right; font-variant-numeric: tabular-nu
 .st-pill.cx {{ background:#F1F3F5; color:{BRAND['neutral']}; }}
 
 /* navigasi atas */
-[data-testid="stTopNavLink"] p, [data-testid="stNavSectionHeader"] {{ font-size:14px; }}
-div[data-testid="stPopover"] button, div[data-testid="stSegmentedControl"] button {{ min-height: 38px; }}
+[data-testid="stTopNavLink"] {{ padding:9px 14px !important; border-radius:10px !important; }}
+[data-testid="stTopNavLink"] p, [data-testid="stTopNavLink"] span {{ font-size:15.5px !important; font-weight:500; }}
+[data-testid="stTopNavLink"] [data-testid="stIconMaterial"] {{ font-size:22px !important; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ background:#FDEFE9 !important; }}
+[data-testid="stTopNavLink"][aria-current="page"] * {{ color:{BRAND['accent_dark']} !important; font-weight:600; }}
+header[data-testid="stHeader"] {{ height:64px; }}
+
 @media (max-width: 640px) {{ .kpi .val {{ font-size:22px; }} .ptitle {{ font-size:22px; }} }}
 </style>
 """

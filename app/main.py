@@ -5,7 +5,6 @@ Proyek Akhir Visualisasi Data (DIF61143) - Arya Pratama Hendri (2411533008)
 Jalankan dari folder proyek:  streamlit run app/main.py
 """
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
@@ -50,17 +49,15 @@ def render_toolbar(title, sub):
     ss.setdefault("cats", sorted(menu.category.unique()))
     ss.setdefault("custom_on", False)
 
-    h = datetime.now().hour
-    greet = "Selamat pagi" if h < 11 else "Selamat siang" if h < 15 else "Selamat sore" if h < 18 else "Selamat malam"
-    left, mid, right = st.columns([5, 4, 1.3], vertical_alignment="bottom", gap="small")
-    with left:
-        st.html(f'<p class="greet">{greet}, Manajer Crevettes</p><p class="ptitle">{title}</p>')
-    with mid:
+    icons = {"7 Hari": ":material/view_week:", "30 Hari": ":material/calendar_month:",
+             "1 Tahun": ":material/date_range:", "Selama ini": ":material/all_inclusive:"}
+    left, info = st.columns([5.6, 4.4], vertical_alignment="center", gap="small")
+    bar = left.container(horizontal=True, vertical_alignment="center", gap="small")
+    with bar:
         st.segmented_control("Periode", list(core.PERIODS), key="period_w", default=ss.period,
-                             label_visibility="collapsed", disabled=ss.custom_on,
-                             on_change=lambda: ss.update(period=ss.period_w or ss.period))
-    with right:
-        with st.popover("Filter", icon=":material/tune:", width="stretch"):
+                             format_func=lambda p: f"{icons[p]} {p}", label_visibility="collapsed",
+                             disabled=ss.custom_on, on_change=lambda: ss.update(period=ss.period_w or ss.period))
+        with st.popover("Filter", icon=":material/tune:", width="content"):
             st.multiselect("Cabang", list(core.BRANCH_COLORS), key="cities_w", default=ss.cities,
                            on_change=lambda: ss.update(cities=ss.cities_w))
             st.multiselect("Kategori menu", sorted(menu.category.unique()), key="cats_w", default=ss.cats,
@@ -93,9 +90,9 @@ def render_toolbar(title, sub):
         extra.append(", ".join(ss.cities))
     if len(ss.cats) < menu.category.nunique():
         extra.append(f"{len(ss.cats)} kategori")
-    st.html(f'<p class="prange">{sub} · <b>{label}</b>: {views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}'
-            f'{" · " + " · ".join(extra) if extra else " · semua cabang"}'
-            f'{" · dibandingkan dengan " + str(ctx.n_days) + " hari sebelumnya" if ctx.Kprev else ""}</p>')
+    info.html(f'<div class="prange"><b>{views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}</b>'
+              f'{" · " + " · ".join(extra) if extra else " · semua cabang"}<br>'
+              f'{sub}{" Dibandingkan dengan " + str(ctx.n_days) + " hari sebelumnya." if ctx.Kprev else ""}</div>')
 
 
 pg = st.navigation([make_page(k) for k in PAGES], position="top")
