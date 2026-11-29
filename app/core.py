@@ -107,8 +107,37 @@ h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label > div:not([data-testid]) {{ background:rgba(255,255,255,.28) !important; }}
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input:checked) > div:not([data-testid]) {{ background:{BRAND['accent']} !important; }}
 
+/* pilihan cabang: kartu dengan lencana ikon */
+[role="radiogroup"][aria-label="Cabang"] {{ display:flex !important; flex-direction:column; gap:6px; width:100% !important; max-width:none !important; }}
+[role="radiogroup"][aria-label="Cabang"] button {{ width:100%; min-height:52px; justify-content:space-between !important; padding:8px 12px 8px 8px !important;
+    background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:12px !important;
+    color:#E6EEF4 !important; text-align:left; transition:background .15s, border-color .15s; }}
+[role="radiogroup"][aria-label="Cabang"] button > div {{ justify-content:flex-start !important; gap:10px; }}
+[role="radiogroup"][aria-label="Cabang"] button p {{ font-size:14px !important; font-weight:500; color:inherit !important; }}
+[role="radiogroup"][aria-label="Cabang"] button span:has(> [data-testid="stIconMaterial"]) {{ width:34px; height:34px; border-radius:10px;
+    display:inline-flex !important; align-items:center; justify-content:center; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.2); }}
+[role="radiogroup"][aria-label="Cabang"] button [data-testid="stIconMaterial"] {{ font-size:19px !important; color:#fff !important; }}
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stButtonGroup"]) {{ width:100% !important; }}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] {{ width:100% !important; }}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] > div {{ width:100% !important; }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(1) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F08A68,{BRAND['accent_dark']}); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(2) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#3A86B8,#1F5F8B); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(3) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F3A07F,{BRAND['accent']}); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(4) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#8CC6DE,{BRAND['sky']}); }}
+[role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#9FC0D6; white-space:nowrap; }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(1)::after {{ content:"3 lokasi"; }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(2)::after {{ content:"Pantai Purus"; }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(3)::after {{ content:"Gandoriah"; }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(4)::after {{ content:"Jam Gadang"; }}
+[role="radiogroup"][aria-label="Cabang"] button:hover {{ background:rgba(255,255,255,.10) !important; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] {{ background:rgba(255,255,255,.14) !important; border-color:#F08A68 !important;
+    box-shadow:inset 3px 0 0 #F08A68, 0 4px 12px rgba(0,0,0,.18); color:#fff !important; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] p {{ font-weight:600; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"]::after {{ color:#FFD8C8; }}
+[role="radiogroup"][aria-label="Cabang"] button:focus-visible {{ outline:2px solid #FFD8C8 !important; outline-offset:1px; }}
+
 /* pilihan periode: kisi 2x2, yang aktif coral */
-[role="radiogroup"][aria-label="Periode"] {{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100%; }}
+[role="radiogroup"][aria-label="Periode"] {{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100% !important; max-width:none !important; }}
 [role="radiogroup"][aria-label="Periode"] button {{ background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.14) !important;
     border-radius:10px !important; color:#D6E4EE !important; min-height:42px; width:100%; font-weight:500; padding:0 6px !important; }}
 [role="radiogroup"][aria-label="Periode"] button p {{ font-size:13.5px !important; white-space:nowrap; }}

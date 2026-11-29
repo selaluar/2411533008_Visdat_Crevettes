@@ -45,8 +45,7 @@ def render_toolbar(title, sub):
     """Judul halaman + filter periode, cabang, dan kategori (berlaku di semua halaman)."""
     ss = st.session_state
     ss.setdefault("period", "30 Hari")
-    ss.setdefault("cities", list(core.BRANCH_COLORS))
-    ss.setdefault("cats", sorted(menu.category.unique()))
+    ss.setdefault("branch", "Semua cabang")
     ss.setdefault("custom_on", False)
 
     icons = {"7 Hari": ":material/view_week:", "30 Hari": ":material/calendar_month:",
@@ -65,34 +64,31 @@ def render_toolbar(title, sub):
                           min_value=dmin, max_value=dmax, on_change=lambda: ss.update(range=ss.range_w),
                           label_visibility="collapsed")
         st.html('<div class="sb-h">Cabang</div>')
-        st.multiselect("Cabang", list(core.BRANCH_COLORS), key="cities_w", default=ss.cities,
-                       on_change=lambda: ss.update(cities=ss.cities_w), label_visibility="collapsed")
-        st.html('<div class="sb-h">Kategori menu</div>')
-        st.multiselect("Kategori menu", sorted(menu.category.unique()), key="cats_w", default=ss.cats,
-                       on_change=lambda: ss.update(cats=ss.cats_w), label_visibility="collapsed")
+        branch_icons = {"Semua cabang": ":material/storefront:", "Padang": ":material/beach_access:",
+                        "Pariaman": ":material/sailing:", "Bukittinggi": ":material/landscape:"}
+        st.segmented_control("Cabang", list(branch_icons), key="branch_w", default=ss.branch,
+                             format_func=lambda b: f"{branch_icons[b]} {b.replace(' cabang', '')}", label_visibility="collapsed",
+                             on_change=lambda: ss.update(branch=ss.branch_w or ss.branch))
         if st.button("Reset filter", icon=":material/restart_alt:", width="stretch"):
-            for k in ["period", "cities", "cats", "custom_on", "range", "period_w", "cities_w", "cats_w", "custom_w", "range_w"]:
+            for k in ["period", "branch", "custom_on", "range", "period_w", "branch_w", "custom_w", "range_w"]:
                 ss.pop(k, None)
             st.rerun()
         st.html('<div class="sb-foot">Data sintetis 1 Sep 2025 – 29 Nov 2026<br>Arya Pratama Hendri · 2411533008</div>')
 
-    if not ss.cities or not ss.cats:
-        st.warning("Pilih minimal satu cabang dan satu kategori menu di tombol **Filter**.")
-        st.stop()
+    cities = list(core.BRANCH_COLORS) if ss.branch == "Semua cabang" else [ss.branch]
+    cats = sorted(menu.category.unique())
     rng = ss.get("range") if ss.custom_on else None
     if rng is not None and (not isinstance(rng, (list, tuple)) or len(rng) != 2):
         rng = None
-    ctx = core.build_ctx(data, ss.period, ss.cities, ss.cats, rng)
+    ctx = core.build_ctx(data, ss.period, cities, cats, rng)
     if ctx.OC.empty:
         st.warning("Tidak ada pesanan pada kombinasi filter ini.")
         st.stop()
     ss["_ctx"] = ctx
     label = "Rentang khusus" if rng else ss.period
     extra = []
-    if len(ss.cities) < 3:
-        extra.append(", ".join(ss.cities))
-    if len(ss.cats) < menu.category.nunique():
-        extra.append(f"{len(ss.cats)} kategori")
+    if len(cities) < 3:
+        extra.append("cabang " + cities[0])
     st.html(f'<div class="phead"><div><p class="ptitle">{title}</p><p class="psub">{sub}</p></div>'
             f'<div class="prange"><span class="chip">{label}</span> <b>{views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}</b>'
             f'{" · " + " · ".join(extra) if extra else " · semua cabang"}'
