@@ -12,7 +12,7 @@ import seaborn as sns
 import streamlit as st
 
 from core import (BRAND, BRANCH_COLORS, LATE_MIN, STATION_COLORS, TARGETS, Ctx, banners, card_header, chart,
-                  delta, icon, insights, kpi_card, num, rp, rp_short, style)
+                  delta, icon, insights, kpi_card, num, rp, rp_axis, rp_short, style)
 
 GRAN_TXT = {"D": "harian", "W": "mingguan", "M": "bulanan"}
 DAYS_ID = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
@@ -65,7 +65,7 @@ def kpi_row(c: Ctx):
 def glow_line(fig, x, y, name, color, fill_rgba):
     """Garis halus bercahaya dengan isian gradasi di bawahnya."""
     fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines", line=dict(color=color, width=6, shape="spline", smoothing=.8),
-                             opacity=.18, hoverinfo="skip", showlegend=False))
+                             opacity=.10, hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines", line=dict(color=color, width=2.6, shape="spline", smoothing=.8),
                              fill="tozeroy", fillgradient=dict(type="vertical", colorscale=[[0, "rgba(0,0,0,0)"], [1, fill_rgba]]),
                              hovertemplate="%{y:,.0f}<extra>" + name + "</extra>"))
@@ -92,8 +92,8 @@ def map_figure(c: Ctx, h=380, all_branches=True, base="Peta jalan"):
         fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", name=r.city, customdata=[r.city],
                                     marker=dict(size=size, color=col, opacity=.95 if on else .35),
                                     hovertemplate=r.info + "<extra></extra>"))
-    dark_bg = {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#0B1A2E"}}]}
-    fig.update_layout(map=dict(style="carto-darkmatter" if base == "Peta jalan" else dark_bg,
+    dark_bg = {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#EAF1F8"}}]}
+    fig.update_layout(map=dict(style="carto-positron" if base == "Peta jalan" else dark_bg,
                                center=dict(lat=-0.62, lon=100.25), zoom=7.55 if h < 350 else 8.1),
                       showlegend=False, clickmode="event+select")
     return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
@@ -139,9 +139,9 @@ def overview(c: Ctx):
         card_header("Arus pendapatan", f"{GRAN_TXT[c.gran].capitalize()}", "Pendapatan vs biaya bahan (food cost) pesanan selesai. PB-01")
         g = c.OC.set_index("date").resample({"D": "D", "W": "W-MON", "M": "MS"}[c.gran])[["revenue", "cogs"]].sum().reset_index()
         fig = go.Figure()
-        glow_line(fig, g.date, g.revenue, "Pendapatan", "#34D399", "rgba(52,211,153,.28)")
-        glow_line(fig, g.date, g.cogs, "Food cost", "#3B82F6", "rgba(59,130,246,.22)")
-        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+        glow_line(fig, g.date, g.revenue, "Pendapatan", "#10B981", "rgba(16,185,129,.22)")
+        glow_line(fig, g.date, g.cogs, "Food cost", "#3B82F6", "rgba(59,130,246,.16)")
+        rp_axis(fig, "y")
         fig.update_layout(hovermode="x unified", showlegend=True)
         chart(style(fig, 330))
     with b, st.container(border=True):
@@ -167,10 +167,10 @@ def overview(c: Ctx):
         pal = ["#3B82F6", "#2DD4BF", "#A78BFA", "#F59E0B", "#E07A5F", "#38BDF8", "#64748B"]
         d1, d2 = st.columns([1, 1.15], vertical_alignment="center")
         with d1:
-            fig = go.Figure(go.Pie(labels=cat.index, values=cat.values, hole=.66, sort=False, marker=dict(colors=pal, line=dict(color="#0E1C31", width=3)),
+            fig = go.Figure(go.Pie(labels=cat.index, values=cat.values, hole=.66, sort=False, marker=dict(colors=pal, line=dict(color="#FFFFFF", width=3)),
                                    textinfo="none", hovertemplate="%{label}<br>%{percent}<br>Rp%{value:,.0f}<extra></extra>"))
-            fig.add_annotation(text=f"<b>{rp_short(cat.sum())}</b><br><span style='font-size:11px;color:#94A3B8'>total</span>",
-                               showarrow=False, font=dict(size=17, color="#fff"))
+            fig.add_annotation(text=f"<b>{rp_short(cat.sum())}</b><br><span style='font-size:11px;color:#64748B'>total</span>",
+                               showarrow=False, font=dict(size=17, color="#0F172A"))
             chart(style(fig, 240, False))
         with d2:
             tot = cat.sum()
@@ -188,10 +188,10 @@ def overview(c: Ctx):
         src = src[(src.date >= start) & (src.date <= end) & src.city.isin(c.cities) & (src.status == "Completed")]
         m = src.set_index("date").resample("MS")[["revenue", "cogs"]].sum().reset_index()
         m["bulan"] = m.date.map(lambda d: f"{BULAN[d.month-1]} {str(d.year)[2:]}")
-        fig = go.Figure([go.Bar(x=m.bulan, y=m.revenue, name="Pendapatan", marker=dict(color="#34D399", cornerradius=6)),
+        fig = go.Figure([go.Bar(x=m.bulan, y=m.revenue, name="Pendapatan", marker=dict(color="#10B981", cornerradius=6)),
                          go.Bar(x=m.bulan, y=m.cogs, name="Food cost", marker=dict(color="#3B82F6", cornerradius=6))])
         fig.update_layout(barmode="group", bargap=.35, bargroupgap=.12)
-        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+        rp_axis(fig, "y")
         chart(style(fig, 270))
 
     a, b = st.columns([3, 2], gap="medium")
@@ -244,7 +244,7 @@ def overview(c: Ctx):
     with b, st.container(border=True):
         al = insights(c)
         card_header("Insight otomatis", f"{len(al)} peringatan", "Aturan bisnis Bab I.7.")
-        lv = {"danger": ("#DC2626", "rgba(220,38,38,.16)", "#F87171"), "warning": ("#D97706", "rgba(217,119,6,.16)", "#FBBF24")}
+        lv = {"danger": ("#DC2626", "#FEE2E2", "#DC2626"), "warning": ("#D97706", "#FEF3C7", "#D97706")}
         icn = {"Low Margin Alert": "trend", "Kitchen Delay Alert": "flame", "Low Stock Alert": "box", "High Waste Alert": "trash",
                "Rating Drop Alert": "msg"}
         html = ""
@@ -252,7 +252,7 @@ def overview(c: Ctx):
             c1, bg, c2 = lv[l]
             html += (f'<div class="act"><div class="ai" style="background:{bg}">{icon(icn.get(t, "alert"), c2, 18)}</div>'
                      f'<div class="at"><b style="color:{c2}">{t}</b><span>{txt}</span></div>'
-                     f'<a href="/{link}" target="_self" style="color:#93C5FD;font-size:12.5px;white-space:nowrap">{cta} →</a></div>')
+                     f'<a href="/{link}" target="_self" style="color:#2563EB;font-size:12.5px;white-space:nowrap">{cta} →</a></div>')
         st.html(html or '<div class="banner success"><b>Aman.</b> Tidak ada aturan yang terlanggar.</div>')
 
 
@@ -266,8 +266,8 @@ def orders(c: Ctx):
         hm = c.OC.groupby(["dow", "hour"]).size().div(weeks).unstack(fill_value=0).reindex(range(7), fill_value=0)
         fig = go.Figure(go.Heatmap(
             z=hm.values, x=[f"{h:02d}" for h in hm.columns], y=DAYS_ID, xgap=3, ygap=3,
-            colorscale=[[0, "#0F2036"], [.35, "#1E4E8C"], [.7, "#F97316"], [1, "#FDBA74"]],
-            text=np.round(hm.values, 1), texttemplate="%{text:.0f}", textfont=dict(size=11, color="#E6EEF8"),
+            colorscale=[[0, "#F8FAFC"], [.35, "#BFDBFE"], [.7, "#FDBA74"], [1, "#EA580C"]],
+            text=np.round(hm.values, 1), texttemplate="%{text:.0f}", textfont=dict(size=11, color="#0F172A"),
             hovertemplate="%{y} %{x}<br>%{z:.1f} pesanan rata-rata<extra></extra>",
             colorbar=dict(title=dict(text="pesanan", side="right"), thickness=10, len=.9, outlinewidth=0)))
         fig.update_yaxes(autorange="reversed", showgrid=False, ticks="")
@@ -307,7 +307,7 @@ def orders(c: Ctx):
         card_header("Kepadatan waktu persiapan per station", "Seaborn", "Kurva KDE: grill bergeser paling jauh melewati batas 20 menit.")
         smp = c.OC[c.OC.station.isin(["grill", "wok", "fryer"])]
         smp = smp.sample(min(len(smp), 8000), random_state=1)
-        fig2, ax = plt.subplots(figsize=(14, 3), facecolor="#0E1C31"); ax.set_facecolor("#0E1C31")
+        fig2, ax = plt.subplots(figsize=(14, 3), facecolor="#FFFFFF"); ax.set_facecolor("#FFFFFF")
         sns.kdeplot(data=smp, x="prep_time_min", hue="station", palette=STATION_COLORS, fill=True, common_norm=False,
                     alpha=.22, linewidth=1.6, ax=ax, clip=(0, 70))
         sns.move_legend(ax, "upper right", title=None, frameon=False, fontsize=10)
@@ -316,8 +316,8 @@ def orders(c: Ctx):
         ax.tick_params(colors=BRAND["muted"], labelsize=9); ax.set_yticks([]); sns.despine(left=True)
         leg = ax.get_legend()
         if leg:
-            [t.set_color("#C3CFDF") for t in leg.get_texts()]
-        for sp in ax.spines.values(): sp.set_color("#2B4468")
+            [t.set_color("#334155") for t in leg.get_texts()]
+        for sp in ax.spines.values(): sp.set_color("#E2E8F0")
         st.pyplot(fig2, width="stretch")
 
 
@@ -410,7 +410,7 @@ def inventory(c: Ctx):
         order = list(w.groupby("item_name").waste_val.sum().sort_values(ascending=False).index)
         fig = px.bar(w, x="waste_val", y="item_name", color="city", orientation="h", color_discrete_map=BRANCH_COLORS,
                      category_orders={"item_name": order, "city": list(BRANCH_COLORS)}, labels={"waste_val": "Rp", "item_name": ""})
-        fig.update_xaxes(tickprefix="Rp", tickformat="~s")
+        rp_axis(fig, "x", top=w.groupby("item_name").waste_val.sum().max())
         chart(style(fig, 420))
     with b, st.container(border=True):
         items = sorted(c.INV.item_name.unique())
@@ -445,10 +445,10 @@ def inventory(c: Ctx):
 @st.cache_data(show_spinner=False)
 def wordcloud_png(freqs: tuple, cmap: str):
     from wordcloud import WordCloud
-    pal = ["#60A5FA", "#38BDF8", "#93C5FD", "#2DD4BF"] if cmap == "Blues" else ["#F87171", "#FB923C", "#E07A5F", "#FCA5A5"]
-    wc = WordCloud(width=900, height=380, background_color="#0E1C31", prefer_horizontal=.95, margin=6, max_font_size=70,
+    pal = ["#1D4ED8", "#2563EB", "#0369A1", "#0F766E"] if cmap == "Blues" else ["#B91C1C", "#C2410C", "#DC2626", "#9A3412"]
+    wc = WordCloud(width=900, height=380, background_color="#FFFFFF", prefer_horizontal=.95, margin=6, max_font_size=70,
                    random_state=3, color_func=lambda *a, **k: pal[hash(a[0]) % len(pal)]).generate_from_frequencies(dict(freqs))
-    fig, ax = plt.subplots(figsize=(9, 3.8), facecolor="#0E1C31"); ax.imshow(wc, interpolation="bilinear"); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(9, 3.8), facecolor="#FFFFFF"); ax.imshow(wc, interpolation="bilinear"); ax.axis("off")
     fig.tight_layout(pad=0)
     return fig
 
@@ -494,8 +494,8 @@ def customers(c: Ctx):
         fig = go.Figure(go.Sankey(node=dict(label=labels, pad=16, thickness=14, line=dict(width=0),
                                             color=[col.get(l, BRAND["primary"]) for l in labels]),
                                   link=dict(source=src, target=tgt, value=val,
-                                            color=["rgba(239,68,68,.25)" if labels[t] == "Terlambat" else "rgba(148,163,184,.16)" for t in tgt])))
-        fig.update_traces(textfont=dict(color="#E6EEF8", size=12))
+                                            color=["rgba(220,38,38,.22)" if labels[t] == "Terlambat" else "rgba(100,116,139,.16)" for t in tgt])))
+        fig.update_traces(textfont=dict(color="#0F172A", size=12))
         chart(style(fig, 370, False))
 
 
@@ -524,10 +524,10 @@ def branch_map(c: Ctx):
             card_header("Pendapatan & laba kotor", "")
             pm = pf.melt(id_vars="city", value_vars=["revenue", "profit"], var_name="U", value_name="Rp")
             pm["U"] = pm.U.map({"revenue": "Pendapatan", "profit": "Laba kotor"})
-            fig = px.bar(pm, x="city", y="Rp", color="U", barmode="group", color_discrete_sequence=["#34D399", "#3B82F6"],
+            fig = px.bar(pm, x="city", y="Rp", color="U", barmode="group", color_discrete_sequence=["#10B981", "#3B82F6"],
                          labels={"city": "", "Rp": ""}, category_orders={"city": list(BRANCH_COLORS)})
             fig.update_traces(marker_cornerradius=6)
-            fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+            rp_axis(fig, "y")
             chart(style(fig, 250))
     with st.container(border=True):
         card_header("Asal kota pelanggan", "", "Jumlah pesanan menurut kota asal pelanggan dan cabang tujuan.")

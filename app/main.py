@@ -114,5 +114,5 @@ with st.sidebar:
     st.caption("Arya Pratama Hendri · 2411533008")
 
 pg.run()
-st.html('<p style="text-align:center;color:#5C6F8A;font-size:12px;margin-top:24px">Crevettes Seafood Bistro · '
+st.html('<p style="text-align:center;color:#94A3B8;font-size:12px;margin-top:24px">Crevettes Seafood Bistro · '
         'Visualisasi Data DIF61143 · Arya Pratama Hendri (2411533008)</p>')

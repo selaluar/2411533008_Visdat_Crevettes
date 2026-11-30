@@ -1,4 +1,4 @@
-"""Data, filter, design token, dan komponen UI bersama untuk dashboard Crevettes (tema gelap)."""
+"""Data, filter, design token, dan komponen UI bersama untuk dashboard Crevettes (tema terang)."""
 import base64
 import subprocess
 import sys
@@ -16,7 +16,7 @@ CLEAN, ASSETS = ROOT / "data" / "clean", ROOT / "assets"
 BRAND = {
     "primary": "#4C8DF6", "accent": "#E8603C", "accent_dark": "#C2410C", "sand": "#F7F1E8", "sky": "#38BDF8",
     "success": "#22C55E", "warning": "#F59E0B", "danger": "#EF4444", "neutral": "#94A3B8", "teal": "#2DD4BF",
-    "ink": "#E6EEF8", "muted": "#94A3B8", "line": "rgba(148,163,184,.16)", "bg": "#06101F", "card": "#0E1C31", "navy": "#0B3C5D",
+    "ink": "#0F172A", "muted": "#64748B", "line": "#E5EAF2", "bg": "#F4F7FB", "card": "#FFFFFF", "navy": "#0B3C5D",
 }
 BRANCH_COLORS = {"Padang": "#2A9D8F", "Pariaman": "#E07A5F", "Bukittinggi": "#4A77A8"}
 STATION_COLORS = {"grill": "#F97316", "wok": "#4C8DF6", "fryer": "#2DD4BF", "bar": "#A78BFA", "cold": "#64748B"}
@@ -67,163 +67,154 @@ def rp(x):
 
 
 # ------------------------------------------------------------------ CSS
-CARD_BG = "linear-gradient(180deg, rgba(20,36,62,.92) 0%, rgba(12,25,45,.92) 100%)"
+CARD_BG = "#FFFFFF"
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .pl, .act, .tg, .sb-h, .sb-card {{ font-family: Inter, system-ui, sans-serif; }}
+.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .pl, .act, .tg, .sb-h, .sb-card, .mini {{ font-family: Inter, system-ui, sans-serif; }}
 .stApp {{ background:
-    radial-gradient(1100px 520px at 12% -8%, rgba(37,99,235,.20), transparent 60%),
-    radial-gradient(900px 480px at 100% 0%, rgba(45,212,191,.10), transparent 60%),
+    radial-gradient(1100px 520px at 12% -8%, rgba(59,130,246,.10), transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, rgba(45,212,191,.08), transparent 60%),
     {BRAND['bg']}; }}
 .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 
 /* kartu */
-[data-testid="stVerticalBlockBorderWrapper"] {{ background:{CARD_BG}; border-radius:16px !important;
-    border:1px solid rgba(110,150,210,.16) !important; box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03); }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ background:#fff; border-radius:16px !important;
+    border:1px solid #E5EAF2 !important; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05); }}
 .card-h {{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:2px 0 2px; }}
 .card-h b {{ font-size:16px; color:{BRAND['ink']}; font-weight:600; }}
-.card-h span {{ font-size:11.5px; color:{BRAND['muted']}; white-space:nowrap; border:1px solid {BRAND['line']}; padding:2px 8px; border-radius:8px; }}
+.card-h span {{ font-size:11.5px; color:{BRAND['muted']}; white-space:nowrap; border:1px solid #E5EAF2; padding:2px 8px; border-radius:8px; background:#F8FAFC; }}
 .card-sub {{ font-size:12.5px; color:{BRAND['muted']}; margin:0 0 4px; }}
 
 /* kepala halaman */
-.phead {{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px 24px; flex-wrap:wrap; }}
-.ptitle {{ font-size:26px; font-weight:700; color:#fff; margin:0; line-height:1.2; }}
+.ptitle {{ font-size:26px; font-weight:700; color:{BRAND['ink']}; margin:0; line-height:1.2; }}
 .psub {{ font-size:13.5px; color:{BRAND['muted']}; margin:3px 0 0; }}
-.prange {{ font-size:12px; color:{BRAND['muted']}; text-align:right; }}
-[data-testid="stPopoverButton"] {{ background:rgba(15,30,55,.9) !important; border:1px solid rgba(110,150,210,.28) !important;
-    color:{BRAND['ink']} !important; border-radius:12px !important; min-height:44px; font-weight:500; }}
+[data-testid="stPopoverButton"] {{ background:#fff !important; border:1px solid #DCE3EE !important; color:{BRAND['ink']} !important;
+    border-radius:12px !important; min-height:44px; font-weight:500; box-shadow:0 1px 2px rgba(15,23,42,.05); }}
 [data-testid="stPopoverButton"]:hover {{ border-color:{BRAND['primary']} !important; }}
 
 /* KPI */
-.kpi {{ background:{CARD_BG}; border:1px solid rgba(110,150,210,.16); border-radius:16px; padding:16px 16px 14px;
-        box-shadow:0 10px 30px rgba(0,0,0,.3); height:100%; display:flex; gap:14px; align-items:flex-start; }}
+.kpi {{ background:#fff; border:1px solid #E5EAF2; border-radius:16px; padding:16px 16px 14px;
+        box-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05); height:100%; display:flex; gap:14px; align-items:flex-start; }}
 .kpi .ico {{ width:48px; height:48px; border-radius:50%; display:grid; place-items:center; flex:none;
-             box-shadow:0 6px 18px var(--glow), inset 0 1px 0 rgba(255,255,255,.25); }}
+             box-shadow:0 6px 16px var(--glow), inset 0 1px 0 rgba(255,255,255,.3); }}
 .kpi .lbl {{ font-size:12.5px; color:{BRAND['muted']}; font-weight:500; }}
-.kpi .val {{ font-size:25px; font-weight:700; color:#fff; line-height:1.15; margin-top:4px; white-space:nowrap; }}
+.kpi .val {{ font-size:25px; font-weight:700; color:{BRAND['ink']}; line-height:1.15; margin-top:4px; white-space:nowrap; }}
 .kpi .foot {{ margin-top:6px; font-size:12px; color:{BRAND['muted']}; line-height:1.5; }}
-.kpi .tgt {{ font-size:11.5px; color:#7C8BA1; white-space:nowrap; }} .kpi .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
-.kpi .tgt.ok i {{ color:#22C55E; }} .kpi .tgt.bad i {{ color:#EF4444; }}
-.dl {{ font-weight:600; margin-right:4px; }} .dl.up {{ color:#22C55E; }} .dl.down {{ color:#EF4444; }} .dl.flat {{ color:{BRAND['muted']}; }}
+.kpi .tgt {{ font-size:11.5px; color:#64748B; white-space:nowrap; }} .kpi .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
+.kpi .tgt.ok i {{ color:#16A34A; }} .kpi .tgt.bad i {{ color:#DC2626; }}
+.dl {{ font-weight:600; margin-right:4px; }} .dl.up {{ color:#16A34A; }} .dl.down {{ color:#DC2626; }} .dl.flat {{ color:{BRAND['muted']}; }}
 
 /* banner peringatan */
 .banner {{ display:flex; gap:10px; align-items:flex-start; border-radius:12px; padding:10px 14px; margin-bottom:8px;
            font-size:13.5px; line-height:1.45; border:1px solid; }}
 .banner img {{ flex:none; margin-top:1px; }}
-.banner.danger {{ background:rgba(220,38,38,.10); border-color:rgba(248,113,113,.25); border-left:4px solid #DC2626; color:#FECACA; }}
-.banner.warning {{ background:rgba(217,119,6,.10); border-color:rgba(251,191,36,.22); border-left:4px solid #D97706; color:#FDE68A; }}
-.banner.success {{ background:rgba(22,163,74,.10); border-color:rgba(74,222,128,.22); border-left:4px solid #16A34A; color:#BBF7D0; }}
-.banner.danger b {{ color:#F87171; }} .banner.warning b {{ color:#FBBF24; }} .banner.success b {{ color:#4ADE80; }}
+.banner.danger {{ background:#FEF2F2; border-color:#FECACA; border-left:4px solid #DC2626; color:#7F1D1D; }}
+.banner.warning {{ background:#FFFBEB; border-color:#FDE68A; border-left:4px solid #D97706; color:#78350F; }}
+.banner.success {{ background:#F0FDF4; border-color:#BBF7D0; border-left:4px solid #16A34A; color:#14532D; }}
+.banner.danger b {{ color:#B91C1C; }} .banner.warning b {{ color:#B45309; }} .banner.success b {{ color:#15803D; }}
 .banner a {{ color:inherit; font-weight:600; margin-left:4px; white-space:nowrap; }}
 
 /* laba-rugi, aktivitas, target */
 .pl {{ width:100%; border-collapse:collapse; font-size:14px; }}
-.pl td {{ padding:11px 2px; color:#CBD5E1; border-bottom:1px solid rgba(148,163,184,.08); }}
-.pl td.v {{ text-align:right; color:#fff; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }}
-.pl td.d {{ text-align:right; width:78px; white-space:nowrap; font-size:12.5px; }}
-.pl tr.net td {{ border-bottom:0; padding-top:16px; font-size:16px; color:#fff; font-weight:700; }}
-.pl tr.net td.v {{ color:#2DD4BF; font-size:21px; }}
+.pl td {{ padding:11px 2px; color:#475569; border-bottom:1px solid #EEF2F7; }}
 .pl td:first-child {{ white-space:nowrap; }}
-.act {{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(148,163,184,.08); }}
+.pl td.v {{ text-align:right; color:{BRAND['ink']}; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }}
+.pl td.d {{ text-align:right; width:78px; white-space:nowrap; font-size:12.5px; }}
+.pl tr.net td {{ border-bottom:0; padding-top:16px; font-size:16px; color:{BRAND['ink']}; font-weight:700; }}
+.pl tr.net td.v {{ color:#0D9488; font-size:21px; }}
+.act {{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid #EEF2F7; }}
 .act:last-child {{ border-bottom:0; }}
 .act .ai {{ width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:none; }}
-.act .at {{ flex:1; min-width:0; }} .act .at b {{ display:block; font-size:13.5px; color:#fff; font-weight:600; }}
+.act .at {{ flex:1; min-width:0; }} .act .at b {{ display:block; font-size:13.5px; color:{BRAND['ink']}; font-weight:600; }}
 .act .at span {{ font-size:12px; color:{BRAND['muted']}; line-height:1.45; display:block; }}
 .act .av {{ font-weight:700; font-size:14px; white-space:nowrap; }}
 .tg {{ font-size:13px; }}
 .tg .r {{ padding:7px 0; }}
 .tg .top {{ display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }}
-.tg .n {{ color:#E2E8F0; font-weight:500; }} .tg .v {{ color:{BRAND['muted']}; white-space:nowrap; font-size:12.5px; }}
+.tg .n {{ color:{BRAND['ink']}; font-weight:500; }} .tg .v {{ color:{BRAND['muted']}; white-space:nowrap; font-size:12.5px; }}
 .tg .bot {{ display:flex; align-items:center; gap:10px; }}
-.tg .bar {{ flex:1; height:8px; background:rgba(148,163,184,.14); border-radius:99px; overflow:hidden; }}
-.tg .bar i {{ display:block; height:100%; border-radius:99px; box-shadow:0 0 10px currentColor; }}
-.tg .p {{ width:44px; text-align:right; color:#fff; font-weight:600; }}
+.tg .bar {{ flex:1; height:8px; background:#EEF2F7; border-radius:99px; overflow:hidden; }}
+.tg .bar i {{ display:block; height:100%; border-radius:99px; }}
+.tg .p {{ width:44px; text-align:right; color:{BRAND['ink']}; font-weight:600; }}
 .mini {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:4px; }}
-.mini .m {{ border:1px solid rgba(110,150,210,.16); border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.02); }}
-.mini .m.off {{ opacity:.45; }}
+.mini .m {{ border:1px solid #E5EAF2; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; background:#F8FAFC; }}
+.mini .m.off {{ opacity:.5; }}
 .mini .m .ai {{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; flex:none; }}
-.mini .m b {{ display:block; color:#fff; font-size:13.5px; }} .mini .m span {{ display:block; color:{BRAND['muted']}; font-size:12px; }}
-.mini .m .rv {{ color:#fff; font-weight:700; font-size:15px; }}
-.big {{ font-size:28px; font-weight:800; color:#fff; }} .big small {{ font-size:14px; font-weight:500; color:{BRAND['muted']}; }}
+.mini .m b {{ display:block; color:{BRAND['ink']}; font-size:13.5px; }} .mini .m span {{ display:block; color:{BRAND['muted']}; font-size:12px; }}
+.mini .m .rv {{ color:{BRAND['ink']}; font-weight:700; font-size:15px; }}
 
-/* kartu cabang & tabel */
-.bcard {{ border:1px solid rgba(110,150,210,.16); border-top:3px solid var(--c); border-radius:12px; padding:12px 14px; background:rgba(255,255,255,.02); height:100%; }}
-.bcard .nm {{ font-weight:600; font-size:14px; color:#fff; }} .bcard .ct {{ font-size:12px; color:{BRAND['muted']}; margin-bottom:8px; }}
-.bcard .rw {{ display:flex; justify-content:space-between; font-size:12.5px; color:#AFC0D6; padding:2px 0; }}
-.bcard .rw b {{ color:#fff; white-space:nowrap; }}
+/* tabel */
 table.t {{ width:100%; border-collapse:collapse; font-size:13px; }}
-table.t th {{ text-align:left; color:{BRAND['muted']}; font-weight:500; padding:9px 10px; border-bottom:1px solid rgba(148,163,184,.14); }}
-table.t td {{ padding:10px; border-bottom:1px solid rgba(148,163,184,.07); color:#E2E8F0; }}
+table.t th {{ text-align:left; color:{BRAND['muted']}; font-weight:500; padding:9px 10px; border-bottom:1px solid #E5EAF2; }}
+table.t td {{ padding:10px; border-bottom:1px solid #F1F5F9; color:#1E293B; }}
 table.t td.n, table.t th.n {{ text-align:right; font-variant-numeric: tabular-nums; }}
 .st-pill {{ font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:8px; white-space:nowrap; }}
-.st-pill.ok {{ background:rgba(34,197,94,.14); color:#4ADE80; }} .st-pill.late {{ background:rgba(239,68,68,.14); color:#F87171; }}
-.st-pill.cx {{ background:rgba(148,163,184,.14); color:#CBD5E1; }}
-.st-pill.din {{ background:rgba(76,141,246,.15); color:#93C5FD; }} .st-pill.tak {{ background:rgba(45,212,191,.14); color:#5EEAD4; }}
-.st-pill.del {{ background:rgba(232,96,60,.15); color:#FDBA74; }}
+.st-pill.ok {{ background:#DCFCE7; color:#15803D; }} .st-pill.late {{ background:#FEE2E2; color:#B91C1C; }}
+.st-pill.cx {{ background:#F1F5F9; color:#475569; }}
+.st-pill.din {{ background:#DBEAFE; color:#1D4ED8; }} .st-pill.tak {{ background:#CCFBF1; color:#0F766E; }}
+.st-pill.del {{ background:#FFEDD5; color:#C2410C; }}
 
 /* sidebar */
-[data-testid="stSidebar"] {{ background:linear-gradient(180deg,#0A1830 0%,#071224 100%); border-right:1px solid rgba(110,150,210,.14); }}
-[data-testid="stSidebarHeader"] {{ padding:18px 16px 6px !important; height:auto !important; }}
+[data-testid="stSidebar"] {{ background:#FFFFFF; border-right:1px solid #E5EAF2; }}
+[data-testid="stSidebarHeader"] {{ padding:18px 16px 6px !important; height:auto !important; gap:10px; justify-content:space-between !important; }}
 [data-testid="stSidebarLogo"], [data-testid="stSidebarHeader"] img {{ height:38px !important; width:auto !important; max-width:none !important; }}
-[data-testid="stSidebarHeader"] {{ gap:10px; justify-content:space-between !important; }}
 [data-testid="stSidebarCollapseButton"] {{ display:block !important; visibility:visible !important; opacity:1 !important; }}
 [data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {{ width:42px !important; height:42px !important;
     border-radius:12px !important; display:inline-flex !important; align-items:center; justify-content:center;
-    background:rgba(255,255,255,.07) !important; border:1px solid rgba(110,150,210,.25) !important; transition:background .15s; }}
+    background:#F1F5F9 !important; border:1px solid #E2E8F0 !important; transition:background .15s; }}
 [data-testid="stSidebarCollapseButton"] button:hover, [data-testid="stExpandSidebarButton"]:hover {{ background:{BRAND['accent']} !important; }}
 [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"], [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {{
-    font-size:26px !important; color:#fff !important; }}
-[data-testid="stSidebarNav"] {{ padding-top:6px; }}
+    font-size:26px !important; color:#334155 !important; }}
+[data-testid="stSidebarCollapseButton"] button:hover [data-testid="stIconMaterial"], [data-testid="stExpandSidebarButton"]:hover [data-testid="stIconMaterial"] {{ color:#fff !important; }}
 [data-testid="stSidebarNavLink"] {{ border-radius:12px !important; padding:9px 12px !important; margin:2px 0; }}
-[data-testid="stSidebarNavLink"] span {{ font-size:14.5px !important; color:#C3CFDF !important; }}
-[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ font-size:21px !important; color:#8EA2BD !important; }}
-[data-testid="stSidebarNavLink"]:hover {{ background:rgba(255,255,255,.06) !important; }}
+[data-testid="stSidebarNavLink"] span {{ font-size:14.5px !important; color:#475569 !important; }}
+[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ font-size:21px !important; color:#64748B !important; }}
+[data-testid="stSidebarNavLink"]:hover {{ background:#F1F5F9 !important; }}
 [data-testid="stSidebarNavLink"][aria-current="page"] {{ background:linear-gradient(135deg,#2563EB,#3B82F6) !important;
-    box-shadow:0 6px 18px rgba(37,99,235,.40); }}
+    box-shadow:0 6px 16px rgba(37,99,235,.28); }}
 [data-testid="stSidebarNavLink"][aria-current="page"] span, [data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color:#fff !important; font-weight:600; }}
-[data-testid="stSidebarNavSeparator"] {{ display:none; }}
-.sb-h {{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#7F93AE; margin:6px 0 2px; }}
-.sb-card {{ background:linear-gradient(160deg,rgba(37,99,235,.25),rgba(45,212,191,.10)); border:1px solid rgba(110,150,210,.25);
-            border-radius:14px; padding:14px; margin-top:12px; color:#C3CFDF; font-size:12.5px; line-height:1.5; }}
-.sb-card b {{ display:block; color:#fff; font-size:14px; margin-bottom:2px; }}
+.sb-h {{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#94A3B8; margin:6px 0 2px; }}
+.sb-card {{ background:linear-gradient(160deg,#EFF6FF,#F0FDFA); border:1px solid #DBEAFE; border-radius:14px; padding:14px; margin-top:12px;
+            color:#475569; font-size:12.5px; line-height:1.5; }}
+.sb-card b {{ display:block; color:{BRAND['ink']}; font-size:14px; margin-bottom:2px; }}
 
 /* pilihan cabang */
 [role="radiogroup"][aria-label="Cabang"] {{ display:flex !important; flex-direction:column; gap:6px; width:100% !important; max-width:none !important; }}
 [data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stButtonGroup"]) {{ width:100% !important; }}
 [data-testid="stSidebar"] [data-testid="stButtonGroup"] {{ width:100% !important; }}
 [role="radiogroup"][aria-label="Cabang"] button {{ width:100%; min-height:50px; justify-content:space-between !important; padding:7px 12px 7px 8px !important;
-    background:rgba(255,255,255,.03) !important; border:1px solid rgba(110,150,210,.16) !important; border-radius:12px !important;
-    color:#D5DFEC !important; text-align:left; transition:background .15s, border-color .15s; }}
+    background:#fff !important; border:1px solid #E5EAF2 !important; border-radius:12px !important;
+    color:#334155 !important; text-align:left; transition:background .15s, border-color .15s; }}
 [role="radiogroup"][aria-label="Cabang"] button > div {{ justify-content:flex-start !important; gap:10px; }}
 [role="radiogroup"][aria-label="Cabang"] button p {{ font-size:14px !important; font-weight:500; color:inherit !important; }}
 [role="radiogroup"][aria-label="Cabang"] button span:has(> [data-testid="stIconMaterial"]) {{ width:34px; height:34px; border-radius:10px;
-    display:inline-flex !important; align-items:center; justify-content:center; flex:none; box-shadow:0 4px 10px rgba(0,0,0,.3); }}
+    display:inline-flex !important; align-items:center; justify-content:center; flex:none; box-shadow:0 3px 8px rgba(15,23,42,.15); }}
 [role="radiogroup"][aria-label="Cabang"] button [data-testid="stIconMaterial"] {{ font-size:19px !important; color:#fff !important; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(1) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F08A68,#C2410C); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(2) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#3BB5A6,#2A9D8F); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(3) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F0A089,#E07A5F); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(4) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#6E97C4,#4A77A8); }}
-[role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#7F93AE; white-space:nowrap; }}
+[role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#94A3B8; white-space:nowrap; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(1)::after {{ content:"3 lokasi"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(2)::after {{ content:"Pantai Purus"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(3)::after {{ content:"Gandoriah"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(4)::after {{ content:"Jam Gadang"; }}
-[role="radiogroup"][aria-label="Cabang"] button:hover {{ background:rgba(255,255,255,.07) !important; }}
-[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] {{ background:rgba(232,96,60,.12) !important; border-color:rgba(240,138,104,.7) !important;
-    box-shadow:inset 3px 0 0 #F08A68; color:#fff !important; }}
+[role="radiogroup"][aria-label="Cabang"] button:hover {{ background:#F8FAFC !important; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] {{ background:#FFF4EE !important; border-color:#F5B49C !important;
+    box-shadow:inset 3px 0 0 #E8603C; color:#0F172A !important; }}
 [role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] p {{ font-weight:600; }}
-[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"]::after {{ color:#FDBA9A; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"]::after {{ color:#C2410C; }}
 
 /* pilihan periode (di dalam popover) */
 [role="radiogroup"][aria-label="Periode"] {{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100% !important; max-width:none !important; }}
-[role="radiogroup"][aria-label="Periode"] button {{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(110,150,210,.2) !important;
-    border-radius:10px !important; min-height:42px; width:100%; padding:0 8px !important; }}
-[role="radiogroup"][aria-label="Periode"] button p {{ font-size:13.5px !important; white-space:nowrap; }}
+[role="radiogroup"][aria-label="Periode"] button {{ background:#F8FAFC !important; border:1px solid #E2E8F0 !important;
+    border-radius:10px !important; min-height:42px; width:100%; padding:0 8px !important; color:#334155 !important; }}
+[role="radiogroup"][aria-label="Periode"] button p {{ font-size:13.5px !important; white-space:nowrap; color:inherit !important; }}
 [role="radiogroup"][aria-label="Periode"] button[data-selected="true"] {{ background:linear-gradient(135deg,#2563EB,#3B82F6) !important;
-    border-color:transparent !important; color:#fff !important; font-weight:600; box-shadow:0 4px 14px rgba(37,99,235,.4); }}
+    border-color:transparent !important; color:#fff !important; font-weight:600; box-shadow:0 4px 12px rgba(37,99,235,.3); }}
 [role="radiogroup"] button:focus-visible {{ outline:2px solid #93C5FD !important; outline-offset:1px; }}
 @media (max-width: 640px) {{ .kpi .val {{ font-size:21px; }} .ptitle {{ font-size:22px; }} .kpi .ico {{ width:40px; height:40px; }} }}
 </style>
@@ -373,7 +364,7 @@ def banners(items, only=None, limit=None):
     sel = [x for x in items if not only or x[1] in only][:limit]
     if not sel and only:
         sel = [("success", "Aman", "Tidak ada aturan bisnis yang terlanggar pada filter ini.", None, None)]
-    color = {"danger": "#F87171", "warning": "#FBBF24", "success": "#4ADE80"}
+    color = {"danger": "#DC2626", "warning": "#D97706", "success": "#16A34A"}
     ico = {"danger": "alert", "warning": "alert", "success": "check"}
     html = ""
     for lvl, title, text, link, cta in sel:
@@ -410,13 +401,33 @@ PLOT_CFG = {"displayModeBar": False, "responsive": True}
 
 def style(fig, h=330, legend=True):
     fig.update_layout(height=h, margin=dict(l=4, r=8, t=30 if legend else 8, b=4), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, Arial", color="#C3CFDF", size=12), title=None,
-                      showlegend=legend, hoverlabel=dict(font_family="Inter", bgcolor="#0F2036", bordercolor="#2B4468", font_color="#E6EEF8"),
-                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left", title_text="", font=dict(size=12, color="#C3CFDF"),
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, Arial", color="#334155", size=12), title=None,
+                      showlegend=legend, hoverlabel=dict(font_family="Inter", bgcolor="#FFFFFF", bordercolor="#E2E8F0", font_color="#0F172A"),
+                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left", title_text="", font=dict(size=12, color="#334155"),
                                   bgcolor="rgba(0,0,0,0)"))
-    fig.update_xaxes(showgrid=False, linecolor="rgba(148,163,184,.25)", ticks="", tickfont=dict(color="#8EA2BD"),
-                     title_font=dict(size=12, color="#8EA2BD"), zeroline=False)
-    fig.update_yaxes(gridcolor="rgba(148,163,184,.10)", zeroline=False, tickfont=dict(color="#8EA2BD"), title_font=dict(size=12, color="#8EA2BD"))
+    fig.update_xaxes(showgrid=False, linecolor="#E2E8F0", ticks="", tickfont=dict(color="#64748B"),
+                     title_font=dict(size=12, color="#64748B"), zeroline=False)
+    fig.update_yaxes(gridcolor="#EEF2F7", zeroline=False, tickfont=dict(color="#64748B"), title_font=dict(size=12, color="#64748B"))
+    return fig
+
+
+def rp_axis(fig, axis="y", top=None):
+    """Label sumbu rupiah gaya Indonesia (jt / M) sebagai ganti awalan SI (M/G)."""
+    vals = []
+    for t in fig.data:
+        v = getattr(t, axis, None)
+        if v is not None:
+            vals += [float(x) for x in v if x is not None and x == x]
+    top = top if top is not None else (max(vals) if vals else 0)
+    if top <= 0:
+        return fig
+    raw = top / 4
+    mag = 10 ** np.floor(np.log10(raw))
+    step = min((m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw), default=raw)
+    ticks = np.arange(0, top + step * 0.6, step)
+    lbl = [("Rp0" if t == 0 else f"Rp{num(t / 1e9, 1 if (t / 1e9) % 1 else 0)} M" if t >= 1e9 else f"Rp{num(t / 1e6, 0)} jt") for t in ticks]
+    upd = dict(tickvals=ticks, ticktext=lbl, tickprefix="", tickformat="")
+    fig.update_yaxes(**upd) if axis == "y" else fig.update_xaxes(**upd)
     return fig
 
 
