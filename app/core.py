@@ -68,21 +68,24 @@ def rp(x):
 
 # ------------------------------------------------------------------ CSS
 CARD_BG = "#FFFFFF"
+WAVE_URL = 'url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2034%20C%2050%2018%2C%20100%2018%2C%20150%2032%20S%20250%2050%2C%20300%2034%20S%20370%2016%2C%20400%2026%20V60%20H0Z%22%20fill%3D%22%237DD3FC%22%20fill-opacity%3D%22.22%22/%3E%3Cpath%20d%3D%22M0%2044%20C%2060%2030%2C%20110%2032%2C%20170%2044%20S%20280%2058%2C%20330%2044%20S%20380%2034%2C%20400%2040%20V60%20H0Z%22%20fill%3D%22%2338BDF8%22%20fill-opacity%3D%22.16%22/%3E%3Cpath%20d%3D%22M0%2050%20C%2040%2044%2C%2090%2044%2C%20130%2050%22%20stroke%3D%22%2338BDF8%22%20stroke-opacity%3D%22.35%22%20fill%3D%22none%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M250%2052%20C%20290%2044%2C%20340%2044%2C%20380%2052%22%20stroke%3D%22%2338BDF8%22%20stroke-opacity%3D%22.3%22%20fill%3D%22none%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E")'
+TOPWAVE_URL = 'url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20220%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20120%20C%20240%2060%2C%20480%2060%2C%20720%20110%20S%201200%20170%2C%201440%20100%20V0%20H0Z%22%20fill%3D%22%23BAE6FD%22%20fill-opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2080%20C%20300%2030%2C%20560%2040%2C%20820%2080%20S%201240%20120%2C%201440%2060%20V0%20H0Z%22%20fill%3D%22%237DD3FC%22%20fill-opacity%3D%22.18%22/%3E%3C/svg%3E")'
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 .kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .pl, .act, .tg, .sb-h, .sb-card, .mini {{ font-family: Inter, system-ui, sans-serif; }}
 .stApp {{ background:
-    radial-gradient(1100px 520px at 12% -8%, rgba(59,130,246,.10), transparent 60%),
-    radial-gradient(900px 480px at 100% 0%, rgba(45,212,191,.08), transparent 60%),
-    {BRAND['bg']}; }}
+    {TOPWAVE_URL} top center / 100% 220px no-repeat,
+    radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.16), transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, rgba(45,212,191,.12), transparent 60%),
+    linear-gradient(180deg, #EAF6FC 0%, #F3F9FD 420px, #F6F9FC 100%); }}
 .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 
 /* kartu */
-[data-testid="stVerticalBlockBorderWrapper"] {{ background:#fff; border-radius:16px !important;
-    border:1px solid #E5EAF2 !important; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05); }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ background:#fff; border-radius:18px !important;
+    border:1px solid #DCEEF7 !important; box-shadow:0 1px 2px rgba(14,116,144,.05), 0 10px 26px rgba(14,116,144,.07); }}
 .card-h {{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:2px 0 2px; }}
 .card-h b {{ font-size:16px; color:{BRAND['ink']}; font-weight:600; }}
 .card-h span {{ font-size:11.5px; color:{BRAND['muted']}; white-space:nowrap; border:1px solid #E5EAF2; padding:2px 8px; border-radius:8px; background:#F8FAFC; }}
@@ -96,10 +99,11 @@ h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 [data-testid="stPopoverButton"]:hover {{ border-color:{BRAND['primary']} !important; }}
 
 /* KPI */
-.kpi {{ background:#fff; border:1px solid #E5EAF2; border-radius:16px; padding:16px 16px 14px;
-        box-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05); height:100%; display:flex; gap:14px; align-items:flex-start; }}
-.kpi .ico {{ width:48px; height:48px; border-radius:50%; display:grid; place-items:center; flex:none;
-             box-shadow:0 6px 16px var(--glow), inset 0 1px 0 rgba(255,255,255,.3); }}
+.kpi {{ background:{WAVE_URL} bottom / 100% 40px no-repeat, linear-gradient(180deg,#FFFFFF 0%,#F2FAFE 100%);
+        border:1px solid #D7ECF7; border-radius:18px; padding:16px 16px 30px;
+        box-shadow:0 1px 2px rgba(14,116,144,.05), 0 10px 26px rgba(14,116,144,.08); height:100%; display:flex; gap:14px; align-items:flex-start; }}
+.kpi .ico {{ width:48px; height:48px; border-radius:14px; display:grid; place-items:center; flex:none;
+             box-shadow:0 6px 14px var(--glow), inset 0 1px 0 rgba(255,255,255,.35); }}
 .kpi .lbl {{ font-size:12.5px; color:{BRAND['muted']}; font-weight:500; }}
 .kpi .val {{ font-size:25px; font-weight:700; color:{BRAND['ink']}; line-height:1.15; margin-top:4px; white-space:nowrap; }}
 .kpi .foot {{ margin-top:6px; font-size:12px; color:{BRAND['muted']}; line-height:1.5; }}
