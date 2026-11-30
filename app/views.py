@@ -94,7 +94,7 @@ def map_figure(c: Ctx, h=380, all_branches=True, base="Peta jalan"):
                                     hovertemplate=r.info + "<extra></extra>"))
     dark_bg = {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#0B1A2E"}}]}
     fig.update_layout(map=dict(style="carto-darkmatter" if base == "Peta jalan" else dark_bg,
-                               center=dict(lat=-0.62, lon=100.25), zoom=8.1),
+                               center=dict(lat=-0.62, lon=100.25), zoom=7.55 if h < 350 else 8.1),
                       showlegend=False, clickmode="event+select")
     return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
 
