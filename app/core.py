@@ -1,4 +1,4 @@
-"""Data, filter, design token, dan komponen UI bersama untuk dashboard Crevettes."""
+"""Data, filter, design token, dan komponen UI bersama untuk dashboard Crevettes (tema gelap)."""
 import base64
 import subprocess
 import sys
@@ -12,14 +12,14 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN, ASSETS = ROOT / "data" / "clean", ROOT / "assets"
 
-# ------------------------------------------------------------------ design tokens
+# ------------------------------------------------------------------ design tokens (gelap)
 BRAND = {
-    "primary": "#0B3C5D", "accent": "#E8603C", "accent_dark": "#C2410C", "sand": "#F7F1E8", "sky": "#5FA8C8",
-    "success": "#2F855A", "warning": "#B7791F", "danger": "#C53030", "neutral": "#4A5568",
-    "ink": "#1F2933", "muted": "#6B7280", "line": "#E5E7EB", "bg": "#F6F7F9",
+    "primary": "#4C8DF6", "accent": "#E8603C", "accent_dark": "#C2410C", "sand": "#F7F1E8", "sky": "#38BDF8",
+    "success": "#22C55E", "warning": "#F59E0B", "danger": "#EF4444", "neutral": "#94A3B8", "teal": "#2DD4BF",
+    "ink": "#E6EEF8", "muted": "#94A3B8", "line": "rgba(148,163,184,.16)", "bg": "#06101F", "card": "#0E1C31", "navy": "#0B3C5D",
 }
 BRANCH_COLORS = {"Padang": "#2A9D8F", "Pariaman": "#E07A5F", "Bukittinggi": "#4A77A8"}
-STATION_COLORS = {"grill": BRAND["accent"], "wok": BRAND["primary"], "fryer": BRAND["sky"], "bar": "#9AA5B1", "cold": "#CBD2D9"}
+STATION_COLORS = {"grill": "#F97316", "wok": "#4C8DF6", "fryer": "#2DD4BF", "bar": "#A78BFA", "cold": "#64748B"}
 LATE_MIN, DINE_MIN = 20, 60
 PERIODS = {"7 Hari": 7, "30 Hari": 30, "1 Tahun": 365, "Selama ini": None}
 TARGETS = dict(rev_day=53.5e6, orders_day=181, prep=15, late=20, occ=25, margin=50, waste=4, rating=4.0)
@@ -36,6 +36,9 @@ ICONS = {  # ikon garis (gaya Lucide, MIT)
     "pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     "check": '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    "box": '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    "flame": '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    "msg": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
 }
 
 
@@ -46,9 +49,10 @@ def icon(name, color, size=18):
     return f'<img src="data:image/svg+xml;base64,{b64}" width="{size}" height="{size}" alt="" style="display:block">'
 
 
-
 # ------------------------------------------------------------------ format angka Indonesia
 def num(x, d=1):
+    if x != x:
+        return "–"
     return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -63,158 +67,169 @@ def rp(x):
 
 
 # ------------------------------------------------------------------ CSS
+CARD_BG = "linear-gradient(180deg, rgba(20,36,62,.92) 0%, rgba(12,25,45,.92) 100%)"
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .chip {{ font-family: Inter, system-ui, sans-serif; }}
-.stApp {{ background: {BRAND['bg']}; }}
-.block-container {{ padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1400px; }}
-header[data-testid="stHeader"] {{ background: #fff; border-bottom: 1px solid {BRAND['line']}; }}
-h1, h2, h3, h4 {{ font-family: Inter, sans-serif; color: {BRAND['ink']}; letter-spacing: -0.01em; }}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.kpi, .banner, .bcard, table.t, .card-h, .card-sub, .ptitle, .psub, .prange, .pl, .act, .tg, .sb-h, .sb-card {{ font-family: Inter, system-ui, sans-serif; }}
+.stApp {{ background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(37,99,235,.20), transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, rgba(45,212,191,.10), transparent 60%),
+    {BRAND['bg']}; }}
+.block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }}
+header[data-testid="stHeader"] {{ background: transparent; }}
+h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 
-/* kartu (container border) */
-[data-testid="stVerticalBlockBorderWrapper"] {{ background: #fff; border-radius: 14px !important;
-    border: 1px solid {BRAND['line']} !important; box-shadow: 0 1px 2px rgba(16,24,40,.04); }}
+/* kartu */
+[data-testid="stVerticalBlockBorderWrapper"] {{ background:{CARD_BG}; border-radius:16px !important;
+    border:1px solid rgba(110,150,210,.16) !important; box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03); }}
 .card-h {{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:2px 0 2px; }}
-.card-h b {{ font-size: 15px; color:{BRAND['ink']}; }}
-.card-h span {{ font-size: 12px; color:{BRAND['muted']}; white-space:nowrap; }}
-.card-sub {{ font-size: 12.5px; color:{BRAND['muted']}; margin:0 0 4px; }}
+.card-h b {{ font-size:16px; color:{BRAND['ink']}; font-weight:600; }}
+.card-h span {{ font-size:11.5px; color:{BRAND['muted']}; white-space:nowrap; border:1px solid {BRAND['line']}; padding:2px 8px; border-radius:8px; }}
+.card-sub {{ font-size:12.5px; color:{BRAND['muted']}; margin:0 0 4px; }}
 
 /* kepala halaman */
-.phead {{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px 24px; flex-wrap:wrap; margin-bottom:2px; }}
-.ptitle {{ font-size: 24px; font-weight: 700; color:{BRAND['ink']}; margin:0; line-height:1.2; }}
-.psub {{ font-size: 13px; color:{BRAND['muted']}; margin:2px 0 0; }}
-.prange {{ font-size: 12.5px; color:{BRAND['muted']}; text-align:right; line-height:1.6; }}
-.prange b {{ color:{BRAND['ink']}; font-weight:600; }}
-.chip {{ display:inline-block; background:#FDEFE9; color:{BRAND['accent_dark']}; font-weight:600; font-size:12px; padding:1px 10px; border-radius:999px; margin-right:4px; }}
-@media (max-width: 900px) {{ .prange {{ text-align:left; }} }}
+.phead {{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px 24px; flex-wrap:wrap; }}
+.ptitle {{ font-size:26px; font-weight:700; color:#fff; margin:0; line-height:1.2; }}
+.psub {{ font-size:13.5px; color:{BRAND['muted']}; margin:3px 0 0; }}
+.prange {{ font-size:12px; color:{BRAND['muted']}; text-align:right; }}
+[data-testid="stPopoverButton"] {{ background:rgba(15,30,55,.9) !important; border:1px solid rgba(110,150,210,.28) !important;
+    color:{BRAND['ink']} !important; border-radius:12px !important; min-height:44px; font-weight:500; }}
+[data-testid="stPopoverButton"]:hover {{ border-color:{BRAND['primary']} !important; }}
 
-/* sidebar biru laut berisi filter */
-[data-testid="stSidebar"] {{ background:linear-gradient(180deg,{BRAND['primary']} 0%,#082C45 100%); border-right:0; }}
-[data-testid="stSidebarUserContent"] {{ padding-top:0; }}
-[data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {{ color:#E6EEF4; }}
-[data-testid="stSidebarCollapseButton"] *, [data-testid="stSidebarHeader"] * {{ color:#E6EEF4 !important; }}
-.sb-h {{ font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#9FC0D6; margin:12px 0 2px; font-family:Inter,sans-serif; }}
-.sb-foot {{ font-size:11.5px; color:#8FAFC4; margin-top:18px; line-height:1.5; font-family:Inter,sans-serif; }}
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); }}
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{ fill:#E6EEF4; color:#E6EEF4; }}
-[data-testid="stSidebar"] [data-baseweb="tag"] {{ background:{BRAND['accent_dark']} !important; }}
-[data-testid="stSidebar"] [data-baseweb="tag"] * {{ color:#fff !important; }}
-[data-testid="stSidebar"] [data-testid="stDateInput"] *:not(label):not(label *) {{ color:{BRAND['ink']} !important; }}
-[data-testid="stSidebar"] button[kind="secondary"] {{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#E6EEF4; }}
-[data-testid="stSidebar"] button[kind="secondary"]:hover {{ background:rgba(255,255,255,.16); border-color:#F08A68; color:#fff; }}
+/* KPI */
+.kpi {{ background:{CARD_BG}; border:1px solid rgba(110,150,210,.16); border-radius:16px; padding:16px 16px 14px;
+        box-shadow:0 10px 30px rgba(0,0,0,.3); height:100%; display:flex; gap:14px; align-items:flex-start; }}
+.kpi .ico {{ width:48px; height:48px; border-radius:50%; display:grid; place-items:center; flex:none;
+             box-shadow:0 6px 18px var(--glow), inset 0 1px 0 rgba(255,255,255,.25); }}
+.kpi .lbl {{ font-size:12.5px; color:{BRAND['muted']}; font-weight:500; }}
+.kpi .val {{ font-size:25px; font-weight:700; color:#fff; line-height:1.15; margin-top:4px; white-space:nowrap; }}
+.kpi .foot {{ margin-top:6px; font-size:12px; color:{BRAND['muted']}; line-height:1.5; }}
+.kpi .tgt {{ font-size:11.5px; color:#7C8BA1; white-space:nowrap; }} .kpi .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
+.kpi .tgt.ok i {{ color:#22C55E; }} .kpi .tgt.bad i {{ color:#EF4444; }}
+.dl {{ font-weight:600; margin-right:4px; }} .dl.up {{ color:#22C55E; }} .dl.down {{ color:#EF4444; }} .dl.flat {{ color:{BRAND['muted']}; }}
 
-[data-testid="stSidebar"] [data-testid="stCheckbox"] label > div:not([data-testid]) {{ background:rgba(255,255,255,.28) !important; }}
-[data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input:checked) > div:not([data-testid]) {{ background:{BRAND['accent']} !important; }}
+/* banner peringatan */
+.banner {{ display:flex; gap:10px; align-items:flex-start; border-radius:12px; padding:10px 14px; margin-bottom:8px;
+           font-size:13.5px; line-height:1.45; border:1px solid; }}
+.banner img {{ flex:none; margin-top:1px; }}
+.banner.danger {{ background:rgba(220,38,38,.10); border-color:rgba(248,113,113,.25); border-left:4px solid #DC2626; color:#FECACA; }}
+.banner.warning {{ background:rgba(217,119,6,.10); border-color:rgba(251,191,36,.22); border-left:4px solid #D97706; color:#FDE68A; }}
+.banner.success {{ background:rgba(22,163,74,.10); border-color:rgba(74,222,128,.22); border-left:4px solid #16A34A; color:#BBF7D0; }}
+.banner.danger b {{ color:#F87171; }} .banner.warning b {{ color:#FBBF24; }} .banner.success b {{ color:#4ADE80; }}
+.banner a {{ color:inherit; font-weight:600; margin-left:4px; white-space:nowrap; }}
 
-/* tombol buka/tutup sidebar: besar, jelas, di tengah */
-[data-testid="stSidebarHeader"] {{ justify-content:center !important; padding:14px 0 2px !important; height:auto !important; }}
-[data-testid="stLogoSpacer"] {{ display:none !important; }}
-[data-testid="stSidebarCollapseButton"] {{ display:block !important; visibility:visible !important; opacity:1 !important; margin:0 auto; }}
-[data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {{ width:46px !important; height:46px !important;
-    border-radius:14px !important; display:inline-flex !important; align-items:center; justify-content:center; cursor:pointer;
-    transition:background .15s, transform .15s; }}
-[data-testid="stSidebarCollapseButton"] button {{ background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.22) !important; }}
-[data-testid="stSidebarCollapseButton"] button:hover {{ background:{BRAND['accent']} !important; border-color:{BRAND['accent']} !important; transform:scale(1.05); }}
+/* laba-rugi, aktivitas, target */
+.pl {{ width:100%; border-collapse:collapse; font-size:14px; }}
+.pl td {{ padding:11px 2px; color:#CBD5E1; border-bottom:1px solid rgba(148,163,184,.08); }}
+.pl td.v {{ text-align:right; color:#fff; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }}
+.pl td.d {{ text-align:right; width:78px; white-space:nowrap; font-size:12.5px; }}
+.pl tr.net td {{ border-bottom:0; padding-top:16px; font-size:16px; color:#fff; font-weight:700; }}
+.pl tr.net td.v {{ color:#2DD4BF; font-size:21px; }}
+.pl td:first-child {{ white-space:nowrap; }}
+.act {{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(148,163,184,.08); }}
+.act:last-child {{ border-bottom:0; }}
+.act .ai {{ width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:none; }}
+.act .at {{ flex:1; min-width:0; }} .act .at b {{ display:block; font-size:13.5px; color:#fff; font-weight:600; }}
+.act .at span {{ font-size:12px; color:{BRAND['muted']}; line-height:1.45; display:block; }}
+.act .av {{ font-weight:700; font-size:14px; white-space:nowrap; }}
+.tg {{ font-size:13px; }}
+.tg .r {{ padding:7px 0; }}
+.tg .top {{ display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }}
+.tg .n {{ color:#E2E8F0; font-weight:500; }} .tg .v {{ color:{BRAND['muted']}; white-space:nowrap; font-size:12.5px; }}
+.tg .bot {{ display:flex; align-items:center; gap:10px; }}
+.tg .bar {{ flex:1; height:8px; background:rgba(148,163,184,.14); border-radius:99px; overflow:hidden; }}
+.tg .bar i {{ display:block; height:100%; border-radius:99px; box-shadow:0 0 10px currentColor; }}
+.tg .p {{ width:44px; text-align:right; color:#fff; font-weight:600; }}
+.mini {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:4px; }}
+.mini .m {{ border:1px solid rgba(110,150,210,.16); border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.02); }}
+.mini .m.off {{ opacity:.45; }}
+.mini .m .ai {{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; flex:none; }}
+.mini .m b {{ display:block; color:#fff; font-size:13.5px; }} .mini .m span {{ display:block; color:{BRAND['muted']}; font-size:12px; }}
+.mini .m .rv {{ color:#fff; font-weight:700; font-size:15px; }}
+.big {{ font-size:28px; font-weight:800; color:#fff; }} .big small {{ font-size:14px; font-weight:500; color:{BRAND['muted']}; }}
+
+/* kartu cabang & tabel */
+.bcard {{ border:1px solid rgba(110,150,210,.16); border-top:3px solid var(--c); border-radius:12px; padding:12px 14px; background:rgba(255,255,255,.02); height:100%; }}
+.bcard .nm {{ font-weight:600; font-size:14px; color:#fff; }} .bcard .ct {{ font-size:12px; color:{BRAND['muted']}; margin-bottom:8px; }}
+.bcard .rw {{ display:flex; justify-content:space-between; font-size:12.5px; color:#AFC0D6; padding:2px 0; }}
+.bcard .rw b {{ color:#fff; white-space:nowrap; }}
+table.t {{ width:100%; border-collapse:collapse; font-size:13px; }}
+table.t th {{ text-align:left; color:{BRAND['muted']}; font-weight:500; padding:9px 10px; border-bottom:1px solid rgba(148,163,184,.14); }}
+table.t td {{ padding:10px; border-bottom:1px solid rgba(148,163,184,.07); color:#E2E8F0; }}
+table.t td.n, table.t th.n {{ text-align:right; font-variant-numeric: tabular-nums; }}
+.st-pill {{ font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:8px; white-space:nowrap; }}
+.st-pill.ok {{ background:rgba(34,197,94,.14); color:#4ADE80; }} .st-pill.late {{ background:rgba(239,68,68,.14); color:#F87171; }}
+.st-pill.cx {{ background:rgba(148,163,184,.14); color:#CBD5E1; }}
+.st-pill.din {{ background:rgba(76,141,246,.15); color:#93C5FD; }} .st-pill.tak {{ background:rgba(45,212,191,.14); color:#5EEAD4; }}
+.st-pill.del {{ background:rgba(232,96,60,.15); color:#FDBA74; }}
+
+/* sidebar */
+[data-testid="stSidebar"] {{ background:linear-gradient(180deg,#0A1830 0%,#071224 100%); border-right:1px solid rgba(110,150,210,.14); }}
+[data-testid="stSidebarHeader"] {{ padding:18px 16px 6px !important; height:auto !important; }}
+[data-testid="stSidebarLogo"], [data-testid="stSidebarHeader"] img {{ height:38px !important; width:auto !important; max-width:none !important; }}
+[data-testid="stSidebarHeader"] {{ gap:10px; justify-content:space-between !important; }}
+[data-testid="stSidebarCollapseButton"] {{ display:block !important; visibility:visible !important; opacity:1 !important; }}
+[data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {{ width:42px !important; height:42px !important;
+    border-radius:12px !important; display:inline-flex !important; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.07) !important; border:1px solid rgba(110,150,210,.25) !important; transition:background .15s; }}
+[data-testid="stSidebarCollapseButton"] button:hover, [data-testid="stExpandSidebarButton"]:hover {{ background:{BRAND['accent']} !important; }}
 [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"], [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {{
-    font-size:28px !important; color:#fff !important; }}
-[data-testid="stExpandSidebarButton"] {{ background:{BRAND['primary']} !important; box-shadow:0 4px 12px rgba(11,60,93,.3); margin-left:8px; }}
-[data-testid="stExpandSidebarButton"]:hover {{ background:{BRAND['accent']} !important; transform:scale(1.05); }}
-[data-testid="stSidebarCollapseButton"] button:focus-visible, [data-testid="stExpandSidebarButton"]:focus-visible {{ outline:3px solid #FFD8C8 !important; outline-offset:2px; }}
+    font-size:26px !important; color:#fff !important; }}
+[data-testid="stSidebarNav"] {{ padding-top:6px; }}
+[data-testid="stSidebarNavLink"] {{ border-radius:12px !important; padding:9px 12px !important; margin:2px 0; }}
+[data-testid="stSidebarNavLink"] span {{ font-size:14.5px !important; color:#C3CFDF !important; }}
+[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ font-size:21px !important; color:#8EA2BD !important; }}
+[data-testid="stSidebarNavLink"]:hover {{ background:rgba(255,255,255,.06) !important; }}
+[data-testid="stSidebarNavLink"][aria-current="page"] {{ background:linear-gradient(135deg,#2563EB,#3B82F6) !important;
+    box-shadow:0 6px 18px rgba(37,99,235,.40); }}
+[data-testid="stSidebarNavLink"][aria-current="page"] span, [data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color:#fff !important; font-weight:600; }}
+[data-testid="stSidebarNavSeparator"] {{ display:none; }}
+.sb-h {{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#7F93AE; margin:6px 0 2px; }}
+.sb-card {{ background:linear-gradient(160deg,rgba(37,99,235,.25),rgba(45,212,191,.10)); border:1px solid rgba(110,150,210,.25);
+            border-radius:14px; padding:14px; margin-top:12px; color:#C3CFDF; font-size:12.5px; line-height:1.5; }}
+.sb-card b {{ display:block; color:#fff; font-size:14px; margin-bottom:2px; }}
 
-/* pilihan cabang: kartu dengan lencana ikon */
+/* pilihan cabang */
 [role="radiogroup"][aria-label="Cabang"] {{ display:flex !important; flex-direction:column; gap:6px; width:100% !important; max-width:none !important; }}
-[role="radiogroup"][aria-label="Cabang"] button {{ width:100%; min-height:52px; justify-content:space-between !important; padding:8px 12px 8px 8px !important;
-    background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:12px !important;
-    color:#E6EEF4 !important; text-align:left; transition:background .15s, border-color .15s; }}
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stButtonGroup"]) {{ width:100% !important; }}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] {{ width:100% !important; }}
+[role="radiogroup"][aria-label="Cabang"] button {{ width:100%; min-height:50px; justify-content:space-between !important; padding:7px 12px 7px 8px !important;
+    background:rgba(255,255,255,.03) !important; border:1px solid rgba(110,150,210,.16) !important; border-radius:12px !important;
+    color:#D5DFEC !important; text-align:left; transition:background .15s, border-color .15s; }}
 [role="radiogroup"][aria-label="Cabang"] button > div {{ justify-content:flex-start !important; gap:10px; }}
 [role="radiogroup"][aria-label="Cabang"] button p {{ font-size:14px !important; font-weight:500; color:inherit !important; }}
 [role="radiogroup"][aria-label="Cabang"] button span:has(> [data-testid="stIconMaterial"]) {{ width:34px; height:34px; border-radius:10px;
-    display:inline-flex !important; align-items:center; justify-content:center; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.2); }}
+    display:inline-flex !important; align-items:center; justify-content:center; flex:none; box-shadow:0 4px 10px rgba(0,0,0,.3); }}
 [role="radiogroup"][aria-label="Cabang"] button [data-testid="stIconMaterial"] {{ font-size:19px !important; color:#fff !important; }}
-[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stButtonGroup"]) {{ width:100% !important; }}
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] {{ width:100% !important; }}
-[data-testid="stSidebar"] [data-testid="stButtonGroup"] > div {{ width:100% !important; }}
-[role="radiogroup"][aria-label="Cabang"] button:nth-child(1) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F08A68,{BRAND['accent_dark']}); }}
+[role="radiogroup"][aria-label="Cabang"] button:nth-child(1) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F08A68,#C2410C); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(2) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#3BB5A6,#2A9D8F); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(3) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#F0A089,#E07A5F); }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(4) span:has(> [data-testid="stIconMaterial"]) {{ background:linear-gradient(135deg,#6E97C4,#4A77A8); }}
-[role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#9FC0D6; white-space:nowrap; }}
+[role="radiogroup"][aria-label="Cabang"] button::after {{ font-size:11.5px; color:#7F93AE; white-space:nowrap; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(1)::after {{ content:"3 lokasi"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(2)::after {{ content:"Pantai Purus"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(3)::after {{ content:"Gandoriah"; }}
 [role="radiogroup"][aria-label="Cabang"] button:nth-child(4)::after {{ content:"Jam Gadang"; }}
-[role="radiogroup"][aria-label="Cabang"] button:hover {{ background:rgba(255,255,255,.10) !important; }}
-[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] {{ background:rgba(255,255,255,.14) !important; border-color:#F08A68 !important;
-    box-shadow:inset 3px 0 0 #F08A68, 0 4px 12px rgba(0,0,0,.18); color:#fff !important; }}
+[role="radiogroup"][aria-label="Cabang"] button:hover {{ background:rgba(255,255,255,.07) !important; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] {{ background:rgba(232,96,60,.12) !important; border-color:rgba(240,138,104,.7) !important;
+    box-shadow:inset 3px 0 0 #F08A68; color:#fff !important; }}
 [role="radiogroup"][aria-label="Cabang"] button[data-selected="true"] p {{ font-weight:600; }}
-[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"]::after {{ color:#FFD8C8; }}
-[role="radiogroup"][aria-label="Cabang"] button:focus-visible {{ outline:2px solid #FFD8C8 !important; outline-offset:1px; }}
+[role="radiogroup"][aria-label="Cabang"] button[data-selected="true"]::after {{ color:#FDBA9A; }}
 
-/* pilihan periode: kisi 2x2, yang aktif coral */
+/* pilihan periode (di dalam popover) */
 [role="radiogroup"][aria-label="Periode"] {{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; width:100% !important; max-width:none !important; }}
-[role="radiogroup"][aria-label="Periode"] button {{ background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.14) !important;
-    border-radius:10px !important; color:#D6E4EE !important; min-height:42px; width:100%; font-weight:500; padding:0 6px !important; }}
+[role="radiogroup"][aria-label="Periode"] button {{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(110,150,210,.2) !important;
+    border-radius:10px !important; min-height:42px; width:100%; padding:0 8px !important; }}
 [role="radiogroup"][aria-label="Periode"] button p {{ font-size:13.5px !important; white-space:nowrap; }}
-[role="radiogroup"][aria-label="Periode"] button * {{ color:inherit !important; }}
-[role="radiogroup"][aria-label="Periode"] button:hover {{ background:rgba(255,255,255,.14) !important; color:#fff !important; }}
-[role="radiogroup"][aria-label="Periode"] button[data-selected="true"] {{ background:linear-gradient(135deg,{BRAND['accent']},{BRAND['accent_dark']}) !important;
-    border-color:transparent !important; color:#fff !important; font-weight:600; box-shadow:0 4px 12px rgba(232,96,60,.35); }}
-[role="radiogroup"][aria-label="Periode"] button:focus-visible {{ outline:2px solid #FFD8C8 !important; outline-offset:1px; }}
-
-/* KPI */
-.kpi {{ background:#fff; border:1px solid {BRAND['line']}; border-radius:14px; padding:14px 16px 12px;
-        box-shadow: 0 1px 2px rgba(16,24,40,.04); height:100%; }}
-.kpi-top {{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }}
-.kpi .lbl {{ font-size:12.5px; color:{BRAND['muted']}; font-weight:500; }}
-.kpi .val {{ font-size:26px; font-weight:700; color:{BRAND['ink']}; line-height:1.15; margin-top:6px; white-space:nowrap; }}
-.kpi .ico {{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; flex:none; }}
-.kpi .foot {{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }}
-.pill {{ font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; }}
-.pill.up {{ background:#DCFCE7; color:#16A34A; }} .pill.down {{ background:#FEE2E2; color:#DC2626; }}
-.pill.flat {{ background:#F1F3F5; color:{BRAND['neutral']}; }}
-.tgt {{ font-size:11.5px; white-space:nowrap; color:#64748B; }} .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
-.tgt.ok i {{ color:#16A34A; }} .tgt.bad i {{ color:#DC2626; }}
-
-/* banner peringatan */
-.banner {{ display:flex; gap:10px; align-items:flex-start; border-radius:10px; padding:10px 14px; margin-bottom:8px;
-           font-size:13.5px; line-height:1.45; border:1px solid; }}
-.banner img {{ flex:none; margin-top:1px; }}
-.banner.danger {{ background:#FEF2F2; border-color:#FECACA; border-left:4px solid #DC2626; color:#7F1D1D; }}
-.banner.warning {{ background:#FFFBEB; border-color:#FDE68A; border-left:4px solid #D97706; color:#78350F; }}
-.banner.danger b {{ color:#B91C1C; }} .banner.warning b {{ color:#B45309; }}
-.banner.success {{ background:#ECFDF3; border-color:#C6EFD6; border-left:4px solid #16A34A; color:#14532D; }}
-.banner b {{ font-weight:600; }}
-.banner a {{ color:inherit; font-weight:600; margin-left:4px; white-space:nowrap; }}
-
-/* kartu cabang & tabel */
-.bcard {{ border:1px solid {BRAND['line']}; border-left:4px solid var(--c); border-radius:12px; padding:12px 14px; background:#fff; height:100%; }}
-.bcard .nm {{ font-weight:600; font-size:14.5px; color:{BRAND['ink']}; }} .bcard .ct {{ font-size:12px; color:{BRAND['muted']}; margin-bottom:8px; }}
-.bcard .rw {{ display:flex; justify-content:space-between; font-size:12.5px; color:{BRAND['neutral']}; padding:2px 0; }}
-.bcard .rw b {{ color:{BRAND['ink']}; white-space:nowrap; }}
-table.t {{ width:100%; border-collapse:collapse; font-size:13px; }}
-table.t th {{ text-align:left; color:{BRAND['muted']}; font-weight:500; padding:8px 10px; border-bottom:1px solid {BRAND['line']}; }}
-table.t td {{ padding:9px 10px; border-bottom:1px solid #F1F3F5; color:{BRAND['ink']}; }}
-table.t td.n, table.t th.n {{ text-align:right; font-variant-numeric: tabular-nums; }}
-.st-pill {{ font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; }}
-.st-pill.ok {{ background:#E7F5EC; color:{BRAND['success']}; }} .st-pill.late {{ background:#FDECEC; color:{BRAND['danger']}; }}
-.st-pill.cx {{ background:#F1F3F5; color:{BRAND['neutral']}; }}
-
-/* navigasi atas */
-[data-testid="stTopNavLink"] {{ padding:9px 14px !important; border-radius:10px !important; }}
-[data-testid="stTopNavLink"] p, [data-testid="stTopNavLink"] span {{ font-size:15.5px !important; font-weight:500; }}
-[data-testid="stTopNavLink"] [data-testid="stIconMaterial"] {{ font-size:22px !important; }}
-[data-testid="stTopNavLink"][aria-current="page"] {{ background:#FDEFE9 !important; }}
-[data-testid="stTopNavLink"][aria-current="page"] * {{ color:{BRAND['accent_dark']} !important; font-weight:600; }}
-header[data-testid="stHeader"] {{ height:64px; }}
-nav[data-testid="stTopNav"] {{ justify-content:flex-end !important; }}
-
-@media (max-width: 640px) {{ .kpi .val {{ font-size:22px; }} .ptitle {{ font-size:22px; }} }}
+[role="radiogroup"][aria-label="Periode"] button[data-selected="true"] {{ background:linear-gradient(135deg,#2563EB,#3B82F6) !important;
+    border-color:transparent !important; color:#fff !important; font-weight:600; box-shadow:0 4px 14px rgba(37,99,235,.4); }}
+[role="radiogroup"] button:focus-visible {{ outline:2px solid #93C5FD !important; outline-offset:1px; }}
+@media (max-width: 640px) {{ .kpi .val {{ font-size:21px; }} .ptitle {{ font-size:22px; }} .kpi .ico {{ width:40px; height:40px; }} }}
 </style>
 """
 
 
-# ------------------------------------------------------------------ data
 @st.cache_data(show_spinner="Memuat data Crevettes…")
 def load_data():
     if not (CLEAN / "orders.csv").exists():
@@ -289,7 +304,7 @@ def kpis(OC, IC, INV, FB, BR, n_days):
     rev = IC.revenue.sum()
     seat_hours = (BR.n_tables * (BR.close_hour - BR.open_hour)).sum() * n_days
     return {
-        "rev": rev, "orders": len(OC),
+        "rev": rev, "orders": len(OC), "cogs": IC.cogs.sum(), "waste_val": INV.waste_val.sum(),
         "prep": OC.prep_time_min.mean() if len(OC) else np.nan,
         "late": OC.is_late.mean() * 100 if len(OC) else np.nan,
         "occ": (OC.order_type == "Dine-in").sum() * DINE_MIN / 60 / seat_hours * 100 if seat_hours else np.nan,
@@ -358,7 +373,7 @@ def banners(items, only=None, limit=None):
     sel = [x for x in items if not only or x[1] in only][:limit]
     if not sel and only:
         sel = [("success", "Aman", "Tidak ada aturan bisnis yang terlanggar pada filter ini.", None, None)]
-    color = {"danger": "#DC2626", "warning": "#D97706", "success": "#16A34A"}
+    color = {"danger": "#F87171", "warning": "#FBBF24", "success": "#4ADE80"}
     ico = {"danger": "alert", "warning": "alert", "success": "check"}
     html = ""
     for lvl, title, text, link, cta in sel:
@@ -368,44 +383,42 @@ def banners(items, only=None, limit=None):
 
 
 # ------------------------------------------------------------------ komponen UI
-def delta_pill(cur, prev, good_up=True, unit="%"):
+def delta(cur, prev, good_up=True, unit="%"):
+    """Teks perubahan dibanding periode sebelumnya, dengan panah dan warna."""
     if prev is None or prev != prev or cur != cur or prev == 0:
-        return '<span class="pill flat">— vs periode lalu</span>'
-    if unit == "pt":
-        d = cur - prev
-        txt = f"{'▲' if d >= 0 else '▼'} {num(abs(d))} poin"
-    else:
-        d = (cur - prev) / abs(prev) * 100
-        txt = f"{'▲' if d >= 0 else '▼'} {num(abs(d))}%"
+        return '<span class="dl flat">–</span> tanpa pembanding'
+    d = (cur - prev) if unit == "pt" else (cur - prev) / abs(prev) * 100
+    txt = f"{num(abs(d))} {'poin' if unit == 'pt' else '%'}".replace(" %", "%")
     if abs(d) < 0.05:
-        cls = "flat"
-    else:
-        cls = "up" if (d > 0) == good_up else "down"
-    return f'<span class="pill {cls}" title="dibanding periode sebelumnya">{txt}</span>'
+        return f'<span class="dl flat">● {txt}</span> vs lalu'
+    cls = "up" if (d > 0) == good_up else "down"
+    return f'<span class="dl {cls}">{"↑" if d > 0 else "↓"} {txt}</span> vs lalu'
 
 
-def kpi_card(label, value, ic, tint, ic_color, pill, target_txt, ok):
-    return (f'<div class="kpi"><div class="kpi-top"><div><div class="lbl">{label}</div><div class="val">{value}</div></div>'
-            f'<div class="ico" style="background:{tint}">{icon(ic, ic_color)}</div></div>'
-            f'<div class="foot">{pill}<span class="tgt {"ok" if ok else "bad"}"><i>{"✓" if ok else "✗"}</i> target {target_txt}</span></div></div>')
+def kpi_card(label, value, ic, grad, glow, dtxt, target_txt, ok):
+    return (f'<div class="kpi"><div class="ico" style="background:{grad};--glow:{glow}">{icon(ic, "#ffffff", 22)}</div>'
+            f'<div style="min-width:0"><div class="lbl">{label}</div><div class="val">{value}</div>'
+            f'<div class="foot">{dtxt}<br><span class="tgt {"ok" if ok else "bad"}"><i>{"✓" if ok else "✗"}</i> target {target_txt}</span></div></div></div>')
 
 
 def card_header(title, note="", sub=""):
-    st.html(f'<div class="card-h"><b>{title}</b><span>{note}</span></div>' + (f'<p class="card-sub">{sub}</p>' if sub else ""))
+    st.html(f'<div class="card-h"><b>{title}</b>{f"<span>{note}</span>" if note else ""}</div>' + (f'<p class="card-sub">{sub}</p>' if sub else ""))
 
 
 PLOT_CFG = {"displayModeBar": False, "responsive": True}
 
 
 def style(fig, h=330, legend=True):
-    fig.update_layout(height=h, margin=dict(l=4, r=8, t=28 if legend else 8, b=4), paper_bgcolor="white", plot_bgcolor="white",
-                      font=dict(family="Inter, Arial", color=BRAND["ink"], size=12), title=None,
-                      showlegend=legend, hoverlabel=dict(font_family="Inter", bgcolor="white"),
-                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left", title_text="", font=dict(size=12)))
-    fig.update_xaxes(showgrid=False, linecolor=BRAND["line"], ticks="outside", tickcolor=BRAND["line"], title_font=dict(size=12, color=BRAND["muted"]))
-    fig.update_yaxes(gridcolor="#F1F3F5", zeroline=False, title_font=dict(size=12, color=BRAND["muted"]))
+    fig.update_layout(height=h, margin=dict(l=4, r=8, t=30 if legend else 8, b=4), paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, Arial", color="#C3CFDF", size=12), title=None,
+                      showlegend=legend, hoverlabel=dict(font_family="Inter", bgcolor="#0F2036", bordercolor="#2B4468", font_color="#E6EEF8"),
+                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left", title_text="", font=dict(size=12, color="#C3CFDF"),
+                                  bgcolor="rgba(0,0,0,0)"))
+    fig.update_xaxes(showgrid=False, linecolor="rgba(148,163,184,.25)", ticks="", tickfont=dict(color="#8EA2BD"),
+                     title_font=dict(size=12, color="#8EA2BD"), zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(148,163,184,.10)", zeroline=False, tickfont=dict(color="#8EA2BD"), title_font=dict(size=12, color="#8EA2BD"))
     return fig
 
 
-def chart(fig):
-    st.plotly_chart(fig, width="stretch", config=PLOT_CFG)
+def chart(fig, **kw):
+    return st.plotly_chart(fig, width="stretch", config=PLOT_CFG, **kw)

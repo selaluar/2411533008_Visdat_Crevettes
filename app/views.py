@@ -12,7 +12,7 @@ import seaborn as sns
 import streamlit as st
 
 from core import (BRAND, BRANCH_COLORS, LATE_MIN, STATION_COLORS, TARGETS, Ctx, banners, card_header, chart,
-                  delta_pill, insights, kpi_card, num, rp, rp_short, style)
+                  delta, icon, insights, kpi_card, num, rp, rp_short, style)
 
 GRAN_TXT = {"D": "harian", "W": "mingguan", "M": "bulanan"}
 DAYS_ID = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
@@ -29,88 +29,231 @@ def fmt_date(d):
 
 
 # ================================================================== OVERVIEW
-def overview(c: Ctx):
+KPI_STYLE = {  # gradien ikon bulat + warna cahaya
+    "wallet": ("linear-gradient(135deg,#3B82F6,#1D4ED8)", "rgba(59,130,246,.45)"),
+    "receipt": ("linear-gradient(135deg,#F59E0B,#EA580C)", "rgba(245,158,11,.40)"),
+    "clock": ("linear-gradient(135deg,#38BDF8,#0284C7)", "rgba(56,189,248,.40)"),
+    "alert": ("linear-gradient(135deg,#F87171,#DC2626)", "rgba(239,68,68,.45)"),
+    "table": ("linear-gradient(135deg,#A78BFA,#7C3AED)", "rgba(167,139,250,.40)"),
+    "trend": ("linear-gradient(135deg,#34D399,#059669)", "rgba(52,211,153,.40)"),
+    "trash": ("linear-gradient(135deg,#FBBF24,#D97706)", "rgba(251,191,36,.40)"),
+    "star": ("linear-gradient(135deg,#2DD4BF,#0D9488)", "rgba(45,212,191,.40)"),
+}
+
+
+def kpi_row(c: Ctx):
     K, P = c.K, c.Kprev or {}
-    nd = c.n_days
+    nd, share = c.n_days, len(c.cities) / 3
     cards = [
-        ("Total Pendapatan", rp(K["rev"]), "wallet", "#EAF2F8", BRAND["primary"], delta_pill(K["rev"], P.get("rev")),
-         f"≥ {rp(TARGETS['rev_day'] * len(c.cities) / 3)}/hari", K["rev"] / nd >= TARGETS["rev_day"] * len(c.cities) / 3),
-        ("Total Pesanan", num(K["orders"], 0), "receipt", "#FDEFE9", BRAND["accent_dark"], delta_pill(K["orders"], P.get("orders")),
-         f"≥ {num(TARGETS['orders_day'] * len(c.cities) / 3, 0)}/hari", K["orders"] / nd >= TARGETS["orders_day"] * len(c.cities) / 3),
-        ("Waktu Persiapan", f"{num(K['prep'])} mnt", "clock", "#EEF4FB", BRAND["sky"],
-         delta_pill(K["prep"], P.get("prep"), good_up=False), "≤ 15 mnt", K["prep"] <= TARGETS["prep"]),
-        ("Pesanan Terlambat", f"{num(K['late'])}%", "alert", "#FDECEC", BRAND["danger"],
-         delta_pill(K["late"], P.get("late"), good_up=False, unit="pt"), "< 20%", K["late"] < TARGETS["late"]),
-        ("Okupansi Meja", f"{num(K['occ'])}%", "table", "#F3EEFA", "#6D4AA8", delta_pill(K["occ"], P.get("occ"), unit="pt"),
-         "≥ 25%", K["occ"] >= TARGETS["occ"]),
-        ("Margin Laba Kotor", f"{num(K['margin'])}%", "trend", "#E7F5EC", BRAND["success"],
-         delta_pill(K["margin"], P.get("margin"), unit="pt"), "≥ 50%", K["margin"] >= TARGETS["margin"]),
-        ("Limbah Bahan", f"{num(K['waste'])}%", "trash", "#FFF4E0", BRAND["warning"],
-         delta_pill(K["waste"], P.get("waste"), good_up=False, unit="pt"), "≤ 4%", K["waste"] <= TARGETS["waste"]),
-        ("Rating Pelanggan", f"{num(K['rating'], 2)}", "star", "#FFF8DB", "#B98900",
-         delta_pill(K["rating"], P.get("rating")), "≥ 4,0", K["rating"] >= TARGETS["rating"]),
+        ("Total Pendapatan", rp_short(K["rev"]), "wallet", delta(K["rev"], P.get("rev")),
+         f"≥ {rp_short(TARGETS['rev_day'] * share)}/hari", K["rev"] / nd >= TARGETS["rev_day"] * share),
+        ("Total Pesanan", num(K["orders"], 0), "receipt", delta(K["orders"], P.get("orders")),
+         f"≥ {num(TARGETS['orders_day'] * share, 0)}/hari", K["orders"] / nd >= TARGETS["orders_day"] * share),
+        ("Waktu Persiapan", f"{num(K['prep'])} mnt", "clock", delta(K["prep"], P.get("prep"), good_up=False), "≤ 15 mnt", K["prep"] <= TARGETS["prep"]),
+        ("Pesanan Terlambat", f"{num(K['late'])}%", "alert", delta(K["late"], P.get("late"), good_up=False, unit="pt"), "< 20%", K["late"] < TARGETS["late"]),
+        ("Okupansi Meja", f"{num(K['occ'])}%", "table", delta(K["occ"], P.get("occ"), unit="pt"), "≥ 25%", K["occ"] >= TARGETS["occ"]),
+        ("Margin Laba Kotor", f"{num(K['margin'])}%", "trend", delta(K["margin"], P.get("margin"), unit="pt"), "≥ 50%", K["margin"] >= TARGETS["margin"]),
+        ("Limbah Bahan", f"{num(K['waste'])}%", "trash", delta(K["waste"], P.get("waste"), good_up=False, unit="pt"), "≤ 4%", K["waste"] <= TARGETS["waste"]),
+        ("Rating Pelanggan", f"{num(K['rating'], 2)} / 5", "star", delta(K["rating"], P.get("rating")), "≥ 4,0", K["rating"] >= TARGETS["rating"]),
     ]
     for row in (cards[:4], cards[4:]):
         cols = st.columns(4, gap="small")
-        for col, cd in zip(cols, row):
-            col.html(kpi_card(*cd))
+        for col, (lbl, val, ic, dt, tg, ok) in zip(cols, row):
+            col.html(kpi_card(lbl, val, ic, *KPI_STYLE[ic], dt, tg, ok))
 
-    left, right = st.columns([2, 1], gap="medium")
-    with left, st.container(border=True):
-        card_header(f"Tren pendapatan {GRAN_TXT[c.gran]}", "PB-01", "Pendapatan pesanan selesai per cabang.")
-        s = period_series(c, c.OC, "revenue")
-        fig = px.area(s, x="date", y="revenue", color="city", color_discrete_map=BRANCH_COLORS,
-                      labels={"date": "", "revenue": "Pendapatan (Rp)", "city": "Cabang"})
-        fig.update_traces(line=dict(width=2), opacity=.9)
-        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
-        chart(style(fig, 330))
-    with right, st.container(border=True, height=420):
-        al = insights(c)
-        card_header("Insight otomatis", f"{len(al)} peringatan", "Dari aturan bisnis Bab I.7.")
-        if al:
-            banners(al)
-        else:
-            banners([], only=["-"])
 
-    a, b = st.columns([1, 1], gap="medium")
-    with a, st.container(border=True):
-        card_header("Pendapatan per kategori menu", "PB-02")
-        cat = c.IC.groupby("category").revenue.sum().sort_values().reset_index()
-        fig = px.bar(cat, x="revenue", y="category", orientation="h", labels={"revenue": "", "category": ""},
-                     color_discrete_sequence=[BRAND["primary"]], text=cat.revenue.map(rp_short))
-        fig.update_traces(textposition="outside", cliponaxis=False, marker_line_width=0)
-        fig.update_xaxes(visible=False, range=[0, cat.revenue.max() * 1.25])
-        chart(style(fig, 300, False))
-    with b, st.container(border=True):
-        card_header("Ringkasan cabang", "PB-12")
-        g = c.OC.groupby("city").agg(rev=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean"))
-        rt = c.FB.groupby("city").rating.mean()
-        html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'
-        for city in [x for x in BRANCH_COLORS if x in g.index]:
+def glow_line(fig, x, y, name, color, fill_rgba):
+    """Garis halus bercahaya dengan isian gradasi di bawahnya."""
+    fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines", line=dict(color=color, width=6, shape="spline", smoothing=.8),
+                             opacity=.18, hoverinfo="skip", showlegend=False))
+    fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines", line=dict(color=color, width=2.6, shape="spline", smoothing=.8),
+                             fill="tozeroy", fillgradient=dict(type="vertical", colorscale=[[0, "rgba(0,0,0,0)"], [1, fill_rgba]]),
+                             hovertemplate="%{y:,.0f}<extra>" + name + "</extra>"))
+
+
+def map_figure(c: Ctx, h=380, all_branches=True, base="Peta jalan"):
+    """Peta cabang: lingkaran = pendapatan; klik lingkaran untuk memfokuskan dashboard ke cabang itu."""
+    src = c.br.copy()
+    perf = c.OC.groupby("city").agg(revenue=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean")).reindex(src.city)
+    src = src.join(perf, on="city")
+    src["revenue"] = src.revenue.fillna(0)
+    rt = c.FB.groupby("city").rating.mean()
+    src["info"] = [f"<b>{r.branch_name}</b><br>{r.city}<br>Pendapatan {rp_short(r.revenue)}<br>Pesanan {num(r.n, 0) if r.n == r.n else '–'}"
+                   f"<br>Terlambat {num(r.late * 100) if r.late == r.late else '–'}%<br>Rating {num(rt.get(r.city, np.nan), 2)}"
+                   for r in src.itertuples()]
+    active = set(c.cities)
+    fig = go.Figure()
+    for r in src.itertuples():
+        on = r.city in active
+        size = 22 + 38 * (r.revenue / max(src.revenue.max(), 1))
+        col = BRANCH_COLORS[r.city]
+        fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", name=r.city,
+                                    marker=dict(size=size * 1.9, color=col, opacity=.16 if on else .05), hoverinfo="skip", showlegend=False))
+        fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", name=r.city, customdata=[r.city],
+                                    marker=dict(size=size, color=col, opacity=.95 if on else .35),
+                                    hovertemplate=r.info + "<extra></extra>"))
+    dark_bg = {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#0B1A2E"}}]}
+    fig.update_layout(map=dict(style="carto-darkmatter" if base == "Peta jalan" else dark_bg,
+                               center=dict(lat=-0.62, lon=100.25), zoom=8.1),
+                      showlegend=False, clickmode="event+select")
+    return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
+
+
+def _pick_branch_from_map():
+    ev = st.session_state.get("map_pick")
+    try:
+        pts = ev["selection"]["points"]
+    except (TypeError, KeyError):
+        pts = []
+    for pt in pts:
+        cd = pt.get("customdata")
+        city = cd[0] if isinstance(cd, list) else cd
+        if city in BRANCH_COLORS:
+            st.session_state.branch = city
+            st.session_state.branch_w = city
+            return
+
+
+def branch_list(c: Ctx):
+    g = c.OC.groupby("city").agg(rev=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean"))
+    html = '<div class="mini">'
+    for city in BRANCH_COLORS:
+        name = c.br.set_index("city").branch_name[city].replace("Crevettes ", "")
+        if city in g.index:
             r = g.loc[city]
-            name = c.br.set_index("city").branch_name[city]
-            html += (f'<div class="bcard" style="--c:{BRANCH_COLORS[city]}"><div class="nm">{name}</div><div class="ct">{city}</div>'
-                     f'<div class="rw"><span>Omzet</span><b>{rp(r.rev).replace(" miliar", " M")}</b></div>'
-                     f'<div class="rw"><span>Pesanan</span><b>{num(r.n, 0)}</b></div>'
-                     f'<div class="rw"><span>Terlambat</span><b>{num(r.late * 100)}%</b></div>'
-                     f'<div class="rw"><span>Rating</span><b>{num(rt.get(city, np.nan), 2)}</b></div></div>')
-        st.html(html + "</div>")
+            html += (f'<div class="m"><div class="ai" style="background:{BRANCH_COLORS[city]}">{icon("pin", "#fff", 18)}</div>'
+                     f'<div><b>{city}</b><span>{name}</span><span class="rv">{rp_short(r.rev)}</span>'
+                     f'<span>{num(r.n, 0)} pesanan · {num(r.late * 100)}% telat</span></div></div>')
+        else:
+            html += (f'<div class="m off"><div class="ai" style="background:{BRANCH_COLORS[city]}">{icon("pin", "#fff", 18)}</div>'
+                     f'<div><b>{city}</b><span>{name}</span><span>tidak dalam filter</span></div></div>')
+    st.html(html + "</div>")
 
-    with st.container(border=True):
-        card_header("Pesanan terbaru", "8 terakhir pada filter ini")
+
+def overview(c: Ctx):
+    kpi_row(c)
+    K, P = c.K, c.Kprev or {}
+
+    a, b = st.columns([2, 1], gap="medium")
+    with a, st.container(border=True):
+        card_header("Arus pendapatan", f"{GRAN_TXT[c.gran].capitalize()}", "Pendapatan vs biaya bahan (food cost) pesanan selesai. PB-01")
+        g = c.OC.set_index("date").resample({"D": "D", "W": "W-MON", "M": "MS"}[c.gran])[["revenue", "cogs"]].sum().reset_index()
+        fig = go.Figure()
+        glow_line(fig, g.date, g.revenue, "Pendapatan", "#34D399", "rgba(52,211,153,.28)")
+        glow_line(fig, g.date, g.cogs, "Food cost", "#3B82F6", "rgba(59,130,246,.22)")
+        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+        fig.update_layout(hovermode="x unified", showlegend=True)
+        chart(style(fig, 330))
+    with b, st.container(border=True):
+        card_header("Laba & rugi", "periode ini")
+        waste_prev = P.get("waste_val")
+        rows = [("Pendapatan", K["rev"], P.get("rev"), True), ("Biaya bahan", K["cogs"], P.get("cogs"), False),
+                ("Laba kotor", K["rev"] - K["cogs"], (P["rev"] - P["cogs"]) if P else None, True),
+                ("Nilai limbah", K["waste_val"], waste_prev, False)]
+        html = '<table class="pl">'
+        for lbl, v, pv, up in rows:
+            html += f'<tr><td>{lbl}</td><td class="v">{rp_short(v)}</td><td class="d">{delta(v, pv, up).split("</span>")[0]}</span></td></tr>'
+        net = K["rev"] - K["cogs"] - K["waste_val"]
+        pnet = (P["rev"] - P["cogs"] - P["waste_val"]) if P else None
+        html += (f'<tr class="net"><td>Laba bersih</td><td class="v">{rp_short(net)}</td>'
+                 f'<td class="d">{delta(net, pnet).split("</span>")[0]}</span></td></tr></table>')
+        st.html(html)
+        st.caption("Laba bersih = laba kotor − nilai limbah bahan. Panah = perubahan dibanding periode sebelumnya.")
+
+    a, b = st.columns(2, gap="medium")
+    with a, st.container(border=True):
+        card_header("Komposisi pendapatan", "per kategori · PB-02")
+        cat = c.IC.groupby("category").revenue.sum().sort_values(ascending=False)
+        pal = ["#3B82F6", "#2DD4BF", "#A78BFA", "#F59E0B", "#E07A5F", "#38BDF8", "#64748B"]
+        d1, d2 = st.columns([1, 1.15], vertical_alignment="center")
+        with d1:
+            fig = go.Figure(go.Pie(labels=cat.index, values=cat.values, hole=.66, sort=False, marker=dict(colors=pal, line=dict(color="#0E1C31", width=3)),
+                                   textinfo="none", hovertemplate="%{label}<br>%{percent}<br>Rp%{value:,.0f}<extra></extra>"))
+            fig.add_annotation(text=f"<b>{rp_short(cat.sum())}</b><br><span style='font-size:11px;color:#94A3B8'>total</span>",
+                               showarrow=False, font=dict(size=17, color="#fff"))
+            chart(style(fig, 240, False))
+        with d2:
+            tot = cat.sum()
+            html = '<table class="pl" style="font-size:13px">'
+            for (k, v), col in zip(cat.items(), pal):
+                html += (f'<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{col};margin-right:8px"></span>{k}</td>'
+                         f'<td class="d" style="color:#94A3B8">{num(v / tot * 100, 0)}%</td><td class="v">{rp_short(v)}</td></tr>')
+            st.html(html + "</table>")
+    with b, st.container(border=True):
+        card_header("Pendapatan vs food cost", "6 bulan terakhir")
+        end = c.d1
+        start = (end - pd.DateOffset(months=5)).replace(day=1)
+        all_o = st.session_state.get("_all_orders")
+        src = all_o if all_o is not None else c.OC
+        src = src[(src.date >= start) & (src.date <= end) & src.city.isin(c.cities) & (src.status == "Completed")]
+        m = src.set_index("date").resample("MS")[["revenue", "cogs"]].sum().reset_index()
+        m["bulan"] = m.date.map(lambda d: f"{BULAN[d.month-1]} {str(d.year)[2:]}")
+        fig = go.Figure([go.Bar(x=m.bulan, y=m.revenue, name="Pendapatan", marker=dict(color="#34D399", cornerradius=6)),
+                         go.Bar(x=m.bulan, y=m.cogs, name="Food cost", marker=dict(color="#3B82F6", cornerradius=6))])
+        fig.update_layout(barmode="group", bargap=.35, bargroupgap=.12)
+        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+        chart(style(fig, 270))
+
+    a, b = st.columns([3, 2], gap="medium")
+    with a, st.container(border=True):
+        hc, sc = st.columns([3, 2], vertical_alignment="center")
+        with hc:
+            card_header("Peta cabang", "PB-12", "Ukuran lingkaran = pendapatan. Klik lingkaran untuk fokus ke cabang itu.")
+        base = sc.segmented_control("Latar peta", ["Peta jalan", "Polos"], default="Peta jalan", key="map_base_ov",
+                                    label_visibility="collapsed")
+        chart(map_figure(c, 300, base=base or "Peta jalan"), key="map_pick", on_select=_pick_branch_from_map, selection_mode="points")
+        branch_list(c)
+        if st.session_state.get("branch") != "Semua cabang":
+            if st.button("Tampilkan semua cabang", icon=":material/storefront:", width="stretch"):
+                st.session_state.branch = "Semua cabang"; st.session_state.branch_w = "Semua cabang"
+                st.rerun()
+    with b, st.container(border=True):
+        card_header("Pencapaian target", "KPI")
+        items = [
+            ("Pendapatan/hari", K["rev"] / c.n_days, TARGETS["rev_day"] * len(c.cities) / 3, True, rp_short),
+            ("Pesanan/hari", K["orders"] / c.n_days, TARGETS["orders_day"] * len(c.cities) / 3, True, lambda v: num(v, 0)),
+            ("Tepat waktu", 100 - K["late"], 100 - TARGETS["late"], True, lambda v: f"{num(v)}%"),
+            ("Okupansi meja", K["occ"], TARGETS["occ"], True, lambda v: f"{num(v)}%"),
+            ("Margin kotor", K["margin"], TARGETS["margin"], True, lambda v: f"{num(v)}%"),
+            ("Rating", K["rating"], TARGETS["rating"], True, lambda v: num(v, 2)),
+        ]
+        html = '<div class="tg">'
+        for lbl, v, t, _, f in items:
+            pct = v / t * 100 if t else 0
+            col = "#22C55E" if pct >= 100 else ("#F59E0B" if pct >= 85 else "#EF4444")
+            html += (f'<div class="r"><div class="top"><span class="n">{lbl}</span><span class="v">{f(v)} / target {f(t)}</span></div>'
+                     f'<div class="bot"><div class="bar"><i style="width:{min(pct, 100):.0f}%;background:{col};color:{col}"></i></div>'
+                     f'<div class="p">{num(pct, 0)}%</div></div></div>')
+        st.html(html + "</div>")
+        st.caption("Hijau = target tercapai · kuning = ≥ 85% · merah = di bawah 85%.")
+
+    a, b = st.columns([3, 2], gap="medium")
+    with a, st.container(border=True):
+        card_header("Pesanan terbaru", "8 terakhir")
         last = c.O.sort_values("order_datetime", ascending=False).head(8)
+        tcls = {"Dine-in": "din", "Takeaway": "tak", "Delivery": "del"}
         rows = ""
         for r in last.itertuples():
-            if r.status == "Cancelled":
-                pill = '<span class="st-pill cx">Dibatalkan</span>'
-            elif r.is_late:
-                pill = '<span class="st-pill late">Terlambat</span>'
-            else:
-                pill = '<span class="st-pill ok">Tepat waktu</span>'
-            rows += (f"<tr><td>{r.order_id}</td><td>{r.order_datetime:%d/%m %H:%M}</td><td>{r.city}</td><td>{r.order_type}</td>"
-                     f'<td class="n">{num(r.prep_time_min)} mnt</td><td class="n">Rp{num(r.revenue, 0)}</td><td>{pill}</td></tr>')
-        st.html('<div style="overflow-x:auto"><table class="t"><thead><tr><th>ID</th><th>Waktu</th><th>Cabang</th><th>Tipe</th>'
-                f'<th class="n">Persiapan</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>')
+            pill = ('<span class="st-pill cx">Dibatalkan</span>' if r.status == "Cancelled" else
+                    '<span class="st-pill late">Terlambat</span>' if r.is_late else '<span class="st-pill ok">Tepat waktu</span>')
+            rows += (f"<tr><td style='white-space:nowrap'>{r.order_datetime:%d/%m %H:%M}</td><td>{r.city}</td>"
+                     f'<td><span class="st-pill {tcls[r.order_type]}">{r.order_type}</span></td>'
+                     f'<td class="n">Rp{num(r.revenue, 0)}</td><td>{pill}</td></tr>')
+        st.html('<div style="overflow-x:auto"><table class="t"><thead><tr><th>Waktu</th><th>Cabang</th><th>Tipe</th>'
+                f'<th class="n">Nilai</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    with b, st.container(border=True):
+        al = insights(c)
+        card_header("Insight otomatis", f"{len(al)} peringatan", "Aturan bisnis Bab I.7.")
+        lv = {"danger": ("#DC2626", "rgba(220,38,38,.16)", "#F87171"), "warning": ("#D97706", "rgba(217,119,6,.16)", "#FBBF24")}
+        icn = {"Low Margin Alert": "trend", "Kitchen Delay Alert": "flame", "Low Stock Alert": "box", "High Waste Alert": "trash",
+               "Rating Drop Alert": "msg"}
+        html = ""
+        for l, t, txt, link, cta in al[:5]:
+            c1, bg, c2 = lv[l]
+            html += (f'<div class="act"><div class="ai" style="background:{bg}">{icon(icn.get(t, "alert"), c2, 18)}</div>'
+                     f'<div class="at"><b style="color:{c2}">{t}</b><span>{txt}</span></div>'
+                     f'<a href="/{link}" target="_self" style="color:#93C5FD;font-size:12.5px;white-space:nowrap">{cta} →</a></div>')
+        st.html(html or '<div class="banner success"><b>Aman.</b> Tidak ada aturan yang terlanggar.</div>')
 
 
 # ================================================================== ORDERS & KITCHEN
@@ -123,8 +266,8 @@ def orders(c: Ctx):
         hm = c.OC.groupby(["dow", "hour"]).size().div(weeks).unstack(fill_value=0).reindex(range(7), fill_value=0)
         fig = go.Figure(go.Heatmap(
             z=hm.values, x=[f"{h:02d}" for h in hm.columns], y=DAYS_ID, xgap=3, ygap=3,
-            colorscale=[[0, "#FFF6F1"], [.35, "#F8C3AE"], [.7, BRAND["accent"]], [1, "#9A2E0C"]],
-            text=np.round(hm.values, 1), texttemplate="%{text:.0f}", textfont=dict(size=11),
+            colorscale=[[0, "#0F2036"], [.35, "#1E4E8C"], [.7, "#F97316"], [1, "#FDBA74"]],
+            text=np.round(hm.values, 1), texttemplate="%{text:.0f}", textfont=dict(size=11, color="#E6EEF8"),
             hovertemplate="%{y} %{x}<br>%{z:.1f} pesanan rata-rata<extra></extra>",
             colorbar=dict(title=dict(text="pesanan", side="right"), thickness=10, len=.9, outlinewidth=0)))
         fig.update_yaxes(autorange="reversed", showgrid=False, ticks="")
@@ -164,13 +307,17 @@ def orders(c: Ctx):
         card_header("Kepadatan waktu persiapan per station", "Seaborn", "Kurva KDE: grill bergeser paling jauh melewati batas 20 menit.")
         smp = c.OC[c.OC.station.isin(["grill", "wok", "fryer"])]
         smp = smp.sample(min(len(smp), 8000), random_state=1)
-        fig2, ax = plt.subplots(figsize=(14, 3))
+        fig2, ax = plt.subplots(figsize=(14, 3), facecolor="#0E1C31"); ax.set_facecolor("#0E1C31")
         sns.kdeplot(data=smp, x="prep_time_min", hue="station", palette=STATION_COLORS, fill=True, common_norm=False,
                     alpha=.22, linewidth=1.6, ax=ax, clip=(0, 70))
         sns.move_legend(ax, "upper right", title=None, frameon=False, fontsize=10)
         ax.axvline(LATE_MIN, ls="--", color=BRAND["danger"], lw=1.2)
         ax.set_xlabel("Waktu persiapan (menit)", color=BRAND["muted"]); ax.set_ylabel("")
         ax.tick_params(colors=BRAND["muted"], labelsize=9); ax.set_yticks([]); sns.despine(left=True)
+        leg = ax.get_legend()
+        if leg:
+            [t.set_color("#C3CFDF") for t in leg.get_texts()]
+        for sp in ax.spines.values(): sp.set_color("#2B4468")
         st.pyplot(fig2, width="stretch")
 
 
@@ -183,7 +330,7 @@ def tables(c: Ctx):
         dn["occ"] = dn.n / (dn.n_tables * c.n_days) * 100
         fig = px.line(dn, x="hour", y="occ", color="city", markers=True, color_discrete_map=BRANCH_COLORS,
                       labels={"hour": "Jam", "occ": "Okupansi (%)"})
-        fig.add_hrect(y0=0, y1=25, fillcolor="#FDECEC", opacity=.45, line_width=0)
+        fig.add_hrect(y0=0, y1=25, fillcolor="rgba(239,68,68,.10)", opacity=1, line_width=0)
         fig.add_hline(y=25, line_dash="dot", line_color=BRAND["neutral"], annotation_text="target 25%", annotation_position="top left")
         fig.update_xaxes(dtick=1, tickformat="02d")
         chart(style(fig, 340))
@@ -219,7 +366,7 @@ def menu_profit(c: Ctx):
         fig = px.scatter(m, x="qty", y=m.margin * 100, size="revenue", color="Status", hover_name="menu_name",
                          color_discrete_map=cm, size_max=42, labels={"qty": "Porsi terjual", "y": "Margin (%)"},
                          hover_data={"revenue": ":,.0f", "Status": False})
-        fig.add_hrect(y0=0, y1=25, fillcolor="#FDECEC", opacity=.5, line_width=0)
+        fig.add_hrect(y0=0, y1=25, fillcolor="rgba(239,68,68,.10)", opacity=1, line_width=0)
         fig.update_yaxes(title="Margin (%)", range=[10, 85])
         chart(style(fig, 400))
     with b, st.container(border=True):
@@ -227,8 +374,8 @@ def menu_profit(c: Ctx):
         top = m.sort_values("revenue", ascending=False).head(10).sort_values("revenue")
         fig = px.bar(top, x="revenue", y="menu_name", orientation="h", color="Status", color_discrete_map=cm,
                      text=top.revenue.map(rp_short), labels={"revenue": "", "menu_name": ""})
-        fig.update_traces(textposition="outside", cliponaxis=False)
-        fig.update_xaxes(visible=False, range=[0, top.revenue.max() * 1.3])
+        fig.update_traces(textposition="outside", cliponaxis=False, marker_cornerradius=4)
+        fig.update_xaxes(visible=False, range=[0, top.revenue.max() * 1.45])
         fig.update_yaxes(categoryorder="total ascending")
         chart(style(fig, 400))
     with st.container(border=True):
@@ -298,10 +445,10 @@ def inventory(c: Ctx):
 @st.cache_data(show_spinner=False)
 def wordcloud_png(freqs: tuple, cmap: str):
     from wordcloud import WordCloud
-    pal = ["#0B3C5D", "#1F5F8B", "#2F7DAF", "#5FA8C8"] if cmap == "Blues" else ["#9A2E0C", "#C2410C", "#E8603C", "#C53030"]
-    wc = WordCloud(width=900, height=380, background_color="white", prefer_horizontal=.95, margin=6, max_font_size=70,
+    pal = ["#60A5FA", "#38BDF8", "#93C5FD", "#2DD4BF"] if cmap == "Blues" else ["#F87171", "#FB923C", "#E07A5F", "#FCA5A5"]
+    wc = WordCloud(width=900, height=380, background_color="#0E1C31", prefer_horizontal=.95, margin=6, max_font_size=70,
                    random_state=3, color_func=lambda *a, **k: pal[hash(a[0]) % len(pal)]).generate_from_frequencies(dict(freqs))
-    fig, ax = plt.subplots(figsize=(9, 3.8)); ax.imshow(wc, interpolation="bilinear"); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(9, 3.8), facecolor="#0E1C31"); ax.imshow(wc, interpolation="bilinear"); ax.axis("off")
     fig.tight_layout(pad=0)
     return fig
 
@@ -347,7 +494,8 @@ def customers(c: Ctx):
         fig = go.Figure(go.Sankey(node=dict(label=labels, pad=16, thickness=14, line=dict(width=0),
                                             color=[col.get(l, BRAND["primary"]) for l in labels]),
                                   link=dict(source=src, target=tgt, value=val,
-                                            color=["rgba(197,48,48,.18)" if labels[t] == "Terlambat" else "rgba(11,60,93,.10)" for t in tgt])))
+                                            color=["rgba(239,68,68,.25)" if labels[t] == "Terlambat" else "rgba(148,163,184,.16)" for t in tgt])))
+        fig.update_traces(textfont=dict(color="#E6EEF8", size=12))
         chart(style(fig, 370, False))
 
 
@@ -355,32 +503,32 @@ def customers(c: Ctx):
 def branch_map(c: Ctx):
     pf = c.OC.groupby("city").agg(revenue=("revenue", "sum"), cogs=("cogs", "sum"), late=("is_late", "mean"), n=("order_id", "count")).reset_index()
     pf["profit"] = pf.revenue - pf.cogs
-    pf = pf.merge(c.br, on="city")
-    pf["Pendapatan"] = pf.revenue.map(rp_short); pf["Laba kotor"] = pf.profit.map(rp_short); pf["Terlambat"] = (pf.late * 100).map(lambda v: f"{num(v)}%")
     a, b = st.columns([3, 2], gap="medium")
     with a, st.container(border=True):
-        hc, sc = st.columns([3, 2])
+        hc, sc = st.columns([3, 2], vertical_alignment="center")
         with hc:
-            card_header("Lokasi dan kinerja cabang", "PB-12", "Ukuran lingkaran = pendapatan.")
-        base = sc.segmented_control("Latar", ["Peta jalan", "Polos"], default="Peta jalan", label_visibility="collapsed")
-        mstyle = "carto-positron" if base != "Polos" else "white-bg"
-        fn = getattr(px, "scatter_map", None)
-        kw = dict(lat="latitude", lon="longitude", size="revenue", color="city", color_discrete_map=BRANCH_COLORS,
-                  hover_name="branch_name", hover_data={"latitude": False, "longitude": False, "revenue": False, "city": False,
-                                                         "Pendapatan": True, "Laba kotor": True, "Terlambat": True},
-                  size_max=48, zoom=8.2, center=dict(lat=-0.62, lon=100.26))
-        fig = fn(pf, map_style=mstyle, **kw) if fn else px.scatter_mapbox(pf, mapbox_style=mstyle, **kw)
-        fig.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-        chart(style(fig, 440, False))
-        st.caption("Latar peta jalan butuh internet (OpenStreetMap/CARTO).")
-    with b, st.container(border=True):
-        card_header("Pendapatan dan laba kotor", "")
-        pm = pf.melt(id_vars="city", value_vars=["revenue", "profit"], var_name="U", value_name="Rp")
-        pm["U"] = pm.U.map({"revenue": "Pendapatan", "profit": "Laba kotor"})
-        fig = px.bar(pm, x="city", y="Rp", color="U", barmode="group", color_discrete_sequence=[BRAND["primary"], BRAND["accent"]],
-                     labels={"city": "", "Rp": ""}, category_orders={"city": list(BRANCH_COLORS)})
-        fig.update_yaxes(tickprefix="Rp", tickformat="~s")
-        chart(style(fig, 470))
+            card_header("Peta cabang Crevettes", "PB-12", "Ukuran lingkaran = pendapatan. Klik lingkaran untuk fokus ke satu cabang.")
+        base = sc.segmented_control("Latar peta", ["Peta jalan", "Polos"], default="Peta jalan", key="map_base_pg",
+                                    label_visibility="collapsed")
+        chart(map_figure(c, 470, base=base or "Peta jalan"), key="map_pick", on_select=_pick_branch_from_map, selection_mode="points")
+        st.caption("Latar peta jalan butuh internet (CARTO/OpenStreetMap). Pilih “Polos” bila sedang offline.")
+    with b:
+        with st.container(border=True):
+            card_header("Daftar cabang", "klik peta atau sidebar")
+            branch_list(c)
+            if st.session_state.get("branch") != "Semua cabang":
+                if st.button("Tampilkan semua cabang", icon=":material/storefront:", width="stretch", key="all_pg"):
+                    st.session_state.branch = "Semua cabang"; st.session_state.branch_w = "Semua cabang"
+                    st.rerun()
+        with st.container(border=True):
+            card_header("Pendapatan & laba kotor", "")
+            pm = pf.melt(id_vars="city", value_vars=["revenue", "profit"], var_name="U", value_name="Rp")
+            pm["U"] = pm.U.map({"revenue": "Pendapatan", "profit": "Laba kotor"})
+            fig = px.bar(pm, x="city", y="Rp", color="U", barmode="group", color_discrete_sequence=["#34D399", "#3B82F6"],
+                         labels={"city": "", "Rp": ""}, category_orders={"city": list(BRANCH_COLORS)})
+            fig.update_traces(marker_cornerradius=6)
+            fig.update_yaxes(tickprefix="Rp", tickformat="~s")
+            chart(style(fig, 250))
     with st.container(border=True):
         card_header("Asal kota pelanggan", "", "Jumlah pesanan menurut kota asal pelanggan dan cabang tujuan.")
         cc = c.OC[c.OC.customer_city != "Tidak diketahui"].groupby(["customer_city", "city"]).size().reset_index(name="n")
