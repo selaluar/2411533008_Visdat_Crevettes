@@ -90,6 +90,10 @@ CSS = f"""
     {BOTTOM} center bottom / 100% 104px no-repeat fixed,
     linear-gradient(180deg, #DDF3FC 0%, #E8F7FD 260px, #EEF8FD 100%); }}
 [data-testid="stMain"] .block-container {{ padding-bottom:120px; }}
+@media (max-width: 1500px) {{ .stApp {{ background-size: auto 108px, 100% 104px, auto; }} }}
+@media (max-width: 1100px) {{ .stApp {{ background-size: auto 84px, 100% 80px, auto; }} }}
+.ptitle, .psub {{ position:relative; }}
+.ptitle {{ text-shadow:0 0 12px rgba(255,255,255,.9), 0 1px 0 #fff; }} .psub {{ text-shadow:0 0 8px rgba(255,255,255,.95); }}
 .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
@@ -109,15 +113,34 @@ h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
     border-radius:16px !important; min-height:50px; font-weight:700; font-size:16px; box-shadow:0 1px 2px rgba(15,23,42,.05); }}
 [data-testid="stPopoverButton"]:hover {{ border-color:{BRAND['primary']} !important; }}
 
-/* KPI */
+/* KPI: kisi responsif (menyesuaikan lebar area konten) */
+.kpiwrap {{ container-type:inline-size; }}
+.kpis {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }}
+@container (max-width: 980px) {{
+  .kpis {{ gap:10px; }}
+  .kpi {{ padding:13px 12px 14px; gap:10px; flex-direction:column; }}
+  .kpi .ico {{ width:40px; height:40px; }} .kpi .ico img {{ width:19px; height:19px; }}
+  .kpi .val {{ font-size:22px; }} .kpi .lbl {{ font-size:12.5px; }}
+}}
+@container (max-width: 640px) {{ .kpis {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
+/* legenda donut */
+.lg {{ font-size:13px; }}
+.lg .li {{ display:grid; grid-template-columns:10px minmax(0,1fr) auto; gap:2px 10px; align-items:center; padding:7px 0; border-bottom:1px solid #EEF2F7; }}
+.lg .k small {{ display:block; color:#94A3B8; font-size:11.5px; }}
+.lg .li:last-child {{ border-bottom:0; }}
+.lg i {{ width:9px; height:9px; border-radius:50%; display:block; }}
+.lg .k {{ color:#334155; min-width:0; overflow-wrap:anywhere; }} .lg .p {{ color:#94A3B8; text-align:right; }}
+.lg .v {{ color:#0F172A; font-weight:700; text-align:right; white-space:nowrap; }}
 .kpi {{ background:{CORNER} right 0 bottom 0 / 84px auto no-repeat, #FFFFFF; overflow:hidden;
         border:1px solid #D6EEF8; border-radius:18px; padding:16px 16px 16px;
         box-shadow:0 2px 4px rgba(14,116,144,.06), 0 12px 28px rgba(14,116,144,.10); height:100%; display:flex; gap:14px; align-items:flex-start; }}
 .kpi .ico {{ width:50px; height:50px; border-radius:50%; display:grid; place-items:center; flex:none;
              box-shadow:0 6px 14px var(--glow), inset 0 2px 0 rgba(255,255,255,.35); }}
 .kpi .lbl {{ font-size:13px; color:#1E293B; font-weight:600; }}
-.kpi .val {{ font-size:27px; font-weight:800; color:{BRAND['ink']}; line-height:1.15; margin-top:4px; white-space:nowrap; }}
+.kpi .val {{ font-size:27px; font-weight:800; color:{BRAND['ink']}; line-height:1.15; margin-top:4px; white-space:nowrap; letter-spacing:-0.01em; }}
+.kpi > div:last-child {{ min-width:0; }}
 .kpi .foot {{ margin-top:6px; font-size:12px; color:{BRAND['muted']}; line-height:1.5; }}
+.kpi .foot .dl {{ white-space:nowrap; }}
 .kpi .tgt {{ font-size:11.5px; color:#64748B; white-space:nowrap; }} .kpi .tgt i {{ font-style:normal; font-weight:700; margin-right:2px; }}
 .kpi .tgt.ok i {{ color:#16A34A; }} .kpi .tgt.bad i {{ color:#DC2626; }}
 .dl {{ font-weight:600; margin-right:4px; }} .dl.up {{ color:#16A34A; }} .dl.down {{ color:#DC2626; }} .dl.flat {{ color:{BRAND['muted']}; }}
@@ -135,14 +158,13 @@ h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 /* laba-rugi, aktivitas, target */
 .pl {{ width:100%; border-collapse:collapse; font-size:14px; }}
 .pl td {{ padding:11px 2px; color:#475569; border-bottom:1px solid #EEF2F7; }}
-.pl td:first-child {{ white-space:nowrap; }}
 .pl td.v {{ text-align:right; color:{BRAND['ink']}; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }}
 .pl td.d {{ text-align:right; width:78px; white-space:nowrap; font-size:12.5px; }}
 .pl tr.net td {{ border-bottom:0; padding:12px 6px; font-size:15px; color:{BRAND['ink']}; font-weight:700; background:#E7F8EE; }}
 .pl tr.net td:first-child {{ border-radius:12px 0 0 12px; }} .pl tr.net td:last-child {{ border-radius:0 12px 12px 0; }}
 .pl tr.net td.v {{ color:#16A34A; font-size:18px; font-weight:800; }}
 .pl tr.net td.d {{ font-size:12.5px; }}
-.pl {{ table-layout:auto; }} .pl td.d {{ width:auto !important; }}
+.pl td:first-child {{ white-space:nowrap; }} .pl td.d {{ width:1%; padding-left:10px; }}
 .pl tr.spacer td {{ border:0; padding:4px; }}
 .act {{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid #EEF2F7; }}
 .act:last-child {{ border-bottom:0; }}

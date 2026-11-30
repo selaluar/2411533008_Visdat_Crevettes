@@ -56,10 +56,8 @@ def kpi_row(c: Ctx):
         ("Limbah Bahan", f"{num(K['waste'])}%", "trash", delta(K["waste"], P.get("waste"), good_up=False, unit="pt"), "≤ 4%", K["waste"] <= TARGETS["waste"]),
         ("Rating Pelanggan", f"{num(K['rating'], 2)} / 5", "star", delta(K["rating"], P.get("rating")), "≥ 4,0", K["rating"] >= TARGETS["rating"]),
     ]
-    for row in (cards[:4], cards[4:]):
-        cols = st.columns(4, gap="small")
-        for col, (lbl, val, ic, dt, tg, ok) in zip(cols, row):
-            col.html(kpi_card(lbl, val, ic, *KPI_STYLE[ic], dt, tg, ok))
+    st.html('<div class="kpiwrap"><div class="kpis">' +
+            "".join(kpi_card(lbl, val, ic, *KPI_STYLE[ic], dt, tg, ok) for lbl, val, ic, dt, tg, ok in cards) + "</div></div>")
 
 
 def glow_line(fig, x, y, name, color, fill_rgba):
@@ -212,7 +210,7 @@ def overview(c: Ctx):
     kpi_row(c)
     K, P = c.K, c.Kprev or {}
 
-    a, b = st.columns([2, 1], gap="medium")
+    a, b = st.columns([1.6, 1], gap="medium")
     with a, card_box():
         card_header("Arus pendapatan", f"{GRAN_TXT[c.gran].capitalize()}", "Pendapatan vs biaya bahan (food cost) pesanan selesai. PB-01")
         g = c.OC.set_index("date").resample({"D": "D", "W": "W-MON", "M": "MS"}[c.gran])[["revenue", "cogs"]].sum().reset_index()
@@ -238,12 +236,12 @@ def overview(c: Ctx):
         st.html(html)
         st.caption("Laba bersih = laba kotor − nilai limbah bahan. Panah = perubahan dibanding periode sebelumnya.")
 
-    a, b = st.columns(2, gap="medium")
+    a, b = st.columns([1.15, 1], gap="medium")
     with a, card_box():
         card_header("Komposisi pendapatan", "per kategori · PB-02")
         cat = c.IC.groupby("category").revenue.sum().sort_values(ascending=False)
         pal = ["#3B82F6", "#2DD4BF", "#A78BFA", "#F59E0B", "#E07A5F", "#38BDF8", "#64748B"]
-        d1, d2 = st.columns([1, 1.15], vertical_alignment="center")
+        d1, d2 = st.columns([1, 1.25], vertical_alignment="center")
         with d1:
             fig = go.Figure(go.Pie(labels=cat.index, values=cat.values, hole=.66, sort=False, marker=dict(colors=pal, line=dict(color="#FFFFFF", width=3)),
                                    textinfo="none", hovertemplate="%{label}<br>%{percent}<br>Rp%{value:,.0f}<extra></extra>"))
@@ -252,11 +250,11 @@ def overview(c: Ctx):
             chart(style(fig, 240, False))
         with d2:
             tot = cat.sum()
-            html = '<table class="pl" style="font-size:13px">'
+            html = '<div class="lg">'
             for (k, v), col in zip(cat.items(), pal):
-                html += (f'<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{col};margin-right:8px"></span>{k}</td>'
-                         f'<td class="d" style="color:#94A3B8">{num(v / tot * 100, 0)}%</td><td class="v">{rp_short(v)}</td></tr>')
-            st.html(html + "</table>")
+                html += (f'<div class="li"><i style="background:{col}"></i><span class="k">{k}<small>{num(v / tot * 100, 0)}% dari total</small></span>'
+                         f'<span class="v">{rp_short(v)}</span></div>')
+            st.html(html + "</div>")
     with b, card_box():
         card_header("Pendapatan vs food cost", "6 bulan terakhir")
         end = c.d1
@@ -274,10 +272,8 @@ def overview(c: Ctx):
 
     a, b = st.columns([3, 2], gap="medium")
     with a, card_box():
-        hc, sc = st.columns([1.3, 2], vertical_alignment="center")
-        with hc:
-            card_header("Peta cabang", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
-        sc.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_ov_mode",
+        card_header("Peta cabang", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
+        st.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_ov_mode",
                              label_visibility="collapsed")
         map_widget(c, 340, "map_ov")
         branch_list(c)
@@ -452,8 +448,8 @@ def menu_profit(c: Ctx):
         top = m.sort_values("revenue", ascending=False).head(10).sort_values("revenue")
         fig = px.bar(top, x="revenue", y="menu_name", orientation="h", color="Status", color_discrete_map=cm,
                      text=top.revenue.map(rp_short), labels={"revenue": "", "menu_name": ""})
-        fig.update_traces(textposition="outside", cliponaxis=False, marker_cornerradius=4)
-        fig.update_xaxes(visible=False, range=[0, top.revenue.max() * 1.45])
+        fig.update_traces(textposition="inside", insidetextanchor="end", textfont=dict(color="#fff", size=12), marker_cornerradius=4)
+        fig.update_xaxes(visible=False)
         fig.update_yaxes(categoryorder="total ascending")
         chart(style(fig, 400))
     with card_box():
@@ -583,10 +579,8 @@ def branch_map(c: Ctx):
     pf["profit"] = pf.revenue - pf.cogs
     a, b = st.columns([3, 2], gap="medium")
     with a, card_box():
-        hc, sc = st.columns([1.3, 2], vertical_alignment="center")
-        with hc:
-            card_header("Peta cabang Crevettes", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
-        sc.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_pg_mode",
+        card_header("Peta cabang Crevettes", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
+        st.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_pg_mode",
                              label_visibility="collapsed")
         map_widget(c, 500, "map_pg")
     with b:

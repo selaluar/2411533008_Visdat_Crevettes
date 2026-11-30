@@ -71,7 +71,7 @@ def current_ctx():
 
 def render_toolbar(key, title, sub):
     ctx, rng = current_ctx()
-    left, right = st.columns([3, 1.25], vertical_alignment="bottom")
+    left, right = st.columns([2.6, 1.4], vertical_alignment="bottom")
     with left:
         if key == "overview":
             h = datetime.now().hour
@@ -81,7 +81,8 @@ def render_toolbar(key, title, sub):
         else:
             st.html(f'<p class="ptitle">{title}</p><p class="psub">{sub}</p>')
     with right:
-        label = f"{views.fmt_date(ctx.d0)} – {views.fmt_date(ctx.d1)}"
+        d0s = views.fmt_date(ctx.d0)
+        label = f"{d0s.rsplit(' ', 1)[0] if ctx.d0.year == ctx.d1.year else d0s} – {views.fmt_date(ctx.d1)}"
         with st.popover(label, icon=":material/calendar_month:", width="stretch"):
             st.segmented_control("Periode", list(core.PERIODS), key="period_w", default=ss.period,
                                  format_func=lambda p: f"{PERIOD_ICONS[p]} {p}", label_visibility="collapsed",
