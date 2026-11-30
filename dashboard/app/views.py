@@ -157,11 +157,36 @@ def map_figure(c: Ctx, h=380, base="Offline"):
     return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
 
 
+def map_google(c: Ctx, h, key):
+    """Google Maps asli (sematan tanpa API key): peta jalan, satelit, nama tempat, dan rute seperti biasa."""
+    import streamlit.components.v1 as components
+    cities = list(BRANCH_COLORS)
+    default = c.cities[0] if len(c.cities) == 1 else cities[0]
+    pick = st.segmented_control("Lokasi Google Maps", cities, default=default, key=key + "_loc",
+                                label_visibility="collapsed") or default
+    r = c.br.set_index("city").loc[pick]
+    url = f"https://maps.google.com/maps?q={r.latitude},{r.longitude}&hl=id&z=15&output=embed"
+    components.html(f'<iframe src="{url}" width="100%" height="{h}" style="border:0;border-radius:14px" loading="lazy" '
+                    f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps {r.branch_name}"></iframe>', height=h + 6)
+    b1, b2 = st.columns(2)
+    b1.link_button(f"Buka {pick} di Google Maps", f"https://www.google.com/maps/search/?api=1&query={r.latitude},{r.longitude}",
+                   icon=":material/open_in_new:", width="stretch")
+    b2.link_button("Rute Padang → Pariaman → Bukittinggi",
+                   "https://www.google.com/maps/dir/" + "/".join(f"{x.latitude},{x.longitude}" for x in c.br.itertuples()),
+                   icon=":material/directions_car:", width="stretch")
+
+
 def map_widget(c: Ctx, h, key):
-    mode = st.session_state.get(key + "_mode") or "Peta interaktif"
-    if mode == "Peta interaktif":
-        map_interactive(c, h, key + "_fol")
-        st.caption("Klik pin untuk info cabang dan tautan Google Maps · ganti ke satelit lewat ikon lapisan di kanan atas.")
+    mode = st.session_state.get(key + "_mode") or "Google Maps"
+    if mode == "Google Maps":
+        map_google(c, h, key)
+        st.caption("Peta Google Maps asli: geser, zoom, dan ganti ke satelit seperti biasa. Butuh internet.")
+    elif mode == "Semua pin":
+        try:
+            map_interactive(c, h, key + "_fol")
+            st.caption("Ketiga cabang sekaligus. Klik pin untuk info, tautan Google Maps, dan fokus ke cabang itu.")
+        except ImportError:
+            st.warning("Mode ini butuh paket tambahan. Jalankan `pip install folium streamlit-folium`, lalu muat ulang halaman.")
     else:
         chart(map_figure(c, h), key=key + "_off", on_select=lambda: _pick_branch_from_map(key + "_off"), selection_mode="points")
         st.caption("Mode offline: peta ilustrasi, tidak butuh internet. Klik lingkaran untuk fokus ke cabang.")
@@ -249,10 +274,10 @@ def overview(c: Ctx):
 
     a, b = st.columns([3, 2], gap="medium")
     with a, card_box():
-        hc, sc = st.columns([3, 2], vertical_alignment="center")
+        hc, sc = st.columns([1.3, 2], vertical_alignment="center")
         with hc:
-            card_header("Peta cabang", "PB-12", "Ukuran pin = pendapatan. Klik pin untuk info dan fokus ke cabang itu.")
-        sc.segmented_control("Latar peta", ["Peta interaktif", "Offline"], default="Peta interaktif", key="map_ov_mode",
+            card_header("Peta cabang", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
+        sc.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_ov_mode",
                              label_visibility="collapsed")
         map_widget(c, 340, "map_ov")
         branch_list(c)
@@ -558,10 +583,10 @@ def branch_map(c: Ctx):
     pf["profit"] = pf.revenue - pf.cogs
     a, b = st.columns([3, 2], gap="medium")
     with a, card_box():
-        hc, sc = st.columns([3, 2], vertical_alignment="center")
+        hc, sc = st.columns([1.3, 2], vertical_alignment="center")
         with hc:
-            card_header("Peta cabang Crevettes", "PB-12", "Ukuran pin = pendapatan. Klik pin untuk info, satelit, dan Google Maps.")
-        sc.segmented_control("Latar peta", ["Peta interaktif", "Offline"], default="Peta interaktif", key="map_pg_mode",
+            card_header("Peta cabang Crevettes", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
+        sc.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_pg_mode",
                              label_visibility="collapsed")
         map_widget(c, 500, "map_pg")
     with b:
