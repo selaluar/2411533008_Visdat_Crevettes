@@ -12,7 +12,8 @@ dashboard/   kode dashboard Streamlit, dataset, aset brand, skrip pembuat & pemb
   assets/      logo, ikon, font, hiasan tema laut, peta offline
   tools/       make_basemap.py (pembuat peta offline)
   reports/     baseline_metrics.txt (angka KPI untuk laporan)
-laporan/     draf laporan proyek akhir (.docx)
+laporan/     laporan proyek akhir (.docx)
+docs/        uji_pengguna/ (rekap uji pengguna .xlsx), skrip video demo (.pdf)
 ```
 Penjelasan lengkap dashboard ada di [`dashboard/README.md`](dashboard/README.md).
 
