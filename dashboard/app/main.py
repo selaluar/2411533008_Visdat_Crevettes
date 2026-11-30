@@ -60,10 +60,16 @@ def make_page(key):
     return st.Page(run, title=title, icon=ic, url_path=key, default=(key == "overview"))
 
 
+def default_range():
+    """Rentang awal saat 'Rentang tanggal khusus' baru dinyalakan: awal bulan terakhir sampai tanggal terakhir data."""
+    dmax = data[2].date.max().date()
+    return (dmax.replace(day=1), dmax)
+
+
 def current_ctx():
     cities = list(core.BRANCH_COLORS) if ss.branch == "Semua cabang" else [ss.branch]
     cats = sorted(menu.category.unique())
-    rng = ss.get("range") if ss.custom_on else None
+    rng = (ss.get("range") or ss.get("range_w") or default_range()) if ss.custom_on else None
     if rng is not None and (not isinstance(rng, (list, tuple)) or len(rng) != 2):
         rng = None
     return core.build_ctx(data, ss.period, cities, cats, rng), rng
@@ -91,7 +97,7 @@ def render_toolbar(key, title, sub):
                       on_change=lambda: ss.update(custom_on=ss.custom_w))
             if ss.custom_on:
                 dmin, dmax = data[2].date.min().date(), data[2].date.max().date()
-                st.date_input("Tanggal", key="range_w", value=ss.get("range", (dmax.replace(day=1), dmax)),
+                st.date_input("Tanggal", key="range_w", value=ss.get("range", default_range()),
                               min_value=dmin, max_value=dmax, on_change=lambda: ss.update(range=ss.range_w))
             st.caption(("Rentang khusus" if rng else ss.period) +
                        (f" · dibandingkan dengan {ctx.n_days} hari sebelumnya" if ctx.Kprev else ""))
