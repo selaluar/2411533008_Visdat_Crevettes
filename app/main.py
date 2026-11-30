@@ -38,8 +38,8 @@ PAGES = {
     "customers": ("Customers & Feedback", ":material/reviews:", views.customers, "Suara pelanggan dan alur pesanan."),
     "map": ("Branch Map", ":material/location_on:", views.branch_map, "Peta cabang: lokasi, kinerja, dan asal pelanggan."),
 }
-BRANCH_ICONS = {"Semua cabang": ":material/storefront:", "Padang": ":material/beach_access:",
-                "Pariaman": ":material/sailing:", "Bukittinggi": ":material/landscape:"}
+BRANCH_ICONS = {"Semua cabang": ":material/storefront:", "Padang": ":material/house:",
+                "Pariaman": ":material/house:", "Bukittinggi": ":material/house:"}
 PERIOD_ICONS = {"7 Hari": ":material/view_week:", "30 Hari": ":material/calendar_month:",
                 "1 Tahun": ":material/date_range:", "Selama ini": ":material/all_inclusive:"}
 
@@ -77,7 +77,7 @@ def render_toolbar(key, title, sub):
             h = datetime.now().hour
             greet = "Selamat pagi" if h < 11 else "Selamat siang" if h < 15 else "Selamat sore" if h < 18 else "Selamat malam"
             where = "semua cabang" if ss.branch == "Semua cabang" else f"cabang {ss.branch}"
-            st.html(f'<p class="ptitle">{greet}, Manajer!</p><p class="psub">Berikut ringkasan kinerja Crevettes di {where}.</p>')
+            st.html(f'<p class="ptitle">{greet}, Manajer!</p><p class="psub">Berikut ringkasan kinerja Crevettes Seafood Bistro di {where}.</p>')
         else:
             st.html(f'<p class="ptitle">{title}</p><p class="psub">{sub}</p>')
     with right:
@@ -115,6 +115,7 @@ with st.sidebar:
                        type="primary")
     st.caption("Arya Pratama Hendri · 2411533008")
 
+core.reset_cards()
 pg.run()
 st.html('<p style="text-align:center;color:#94A3B8;font-size:12px;margin-top:24px">Crevettes Seafood Bistro · '
         'Visualisasi Data DIF61143 · Arya Pratama Hendri (2411533008)</p>')
