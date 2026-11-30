@@ -3,8 +3,18 @@
 Proyek Akhir Visualisasi Data (DIF61143), S1 Informatika, Universitas Andalas
 **Arya Pratama Hendri (2411533008)**
 
-Semua file dashboard ada di folder [`dashboard/`](dashboard/): kode aplikasi, dataset, aset brand, dan skrip pembuat data.
-Penjelasan lengkap ada di [`dashboard/README.md`](dashboard/README.md).
+## Isi folder
+```
+dashboard/   kode dashboard Streamlit, dataset, aset brand, skrip pembuat & pembersih data
+  app/         main.py (navigasi & filter), core.py (data, KPI, tema), views.py (isi 7 halaman)
+  src/         generate_data.py, clean.py, metrics.py
+  data/        raw/ (data mentah) dan clean/ (data bersih)
+  assets/      logo, ikon, font, hiasan tema laut, peta offline
+  tools/       make_basemap.py (pembuat peta offline)
+  reports/     baseline_metrics.txt (angka KPI untuk laporan)
+laporan/     draf laporan proyek akhir (.docx)
+```
+Penjelasan lengkap dashboard ada di [`dashboard/README.md`](dashboard/README.md).
 
 ## Menjalankan
 ```bash
