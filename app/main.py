@@ -26,6 +26,8 @@ ss.setdefault("period", "30 Hari")
 ss.setdefault("branch", "Semua cabang")
 ss.setdefault("custom_on", False)
 ss["_all_orders"] = data[2]
+if "_pending_branch" in ss:   # dipicu klik peta / tombol "semua cabang"
+    ss.branch = ss.branch_w = ss.pop("_pending_branch")
 
 PAGES = {
     "overview": ("Overview", ":material/space_dashboard:", views.overview, "Ringkasan kinerja Crevettes untuk periode terpilih."),

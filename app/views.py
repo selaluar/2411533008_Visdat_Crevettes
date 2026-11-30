@@ -71,47 +71,100 @@ def glow_line(fig, x, y, name, color, fill_rgba):
                              hovertemplate="%{y:,.0f}<extra>" + name + "</extra>"))
 
 
-def map_figure(c: Ctx, h=380, all_branches=True, base="Peta jalan"):
-    """Peta cabang: lingkaran = pendapatan; klik lingkaran untuk memfokuskan dashboard ke cabang itu."""
+def _branch_info(c: Ctx):
     src = c.br.copy()
-    perf = c.OC.groupby("city").agg(revenue=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean")).reindex(src.city)
+    perf = c.OC.groupby("city").agg(revenue=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean"))
     src = src.join(perf, on="city")
     src["revenue"] = src.revenue.fillna(0)
-    rt = c.FB.groupby("city").rating.mean()
+    src["rating"] = src.city.map(c.FB.groupby("city").rating.mean())
+    src["active"] = src.city.isin(c.cities)
+    return src
+
+
+def _gmaps_url(r):
+    return f"https://www.google.com/maps/search/?api=1&query={r.latitude},{r.longitude}"
+
+
+def _pin_svg(color, size=38, dim=False):
+    op = ".45" if dim else "1"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{int(size * 1.33)}" viewBox="0 0 24 32" style="opacity:{op};'
+            f'filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" '
+            f'fill="{color}" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="11.5" r="4.6" fill="#fff"/></svg>')
+
+
+def map_interactive(c: Ctx, h, key):
+    """Peta gaya Google Maps (Leaflet): jalan berwarna, satelit, zoom, layar penuh, pin, popup."""
+    import folium
+    from folium.plugins import Fullscreen
+    from streamlit_folium import st_folium
+    src = _branch_info(c)
+    m = folium.Map(location=[-0.62, 100.25], zoom_start=9, tiles=None, control_scale=True, zoom_control=True)
+    folium.TileLayer("CartoDB Voyager", name="Peta", attr="© OpenStreetMap, © CARTO").add_to(m)
+    folium.TileLayer("OpenStreetMap", name="Peta OSM").add_to(m)
+    folium.TileLayer(tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                     attr="Esri World Imagery", name="Satelit").add_to(m)
+    for r in src.itertuples():
+        col = BRANCH_COLORS[r.city]
+        size = 34 + 16 * (r.revenue / max(src.revenue.max(), 1))
+        stats = (f"Pendapatan <b>{rp_short(r.revenue)}</b><br>Pesanan <b>{num(r.n, 0)}</b><br>"
+                 f"Terlambat <b>{num(r.late * 100)}%</b><br>Rating <b>{num(r.rating, 2)}</b>") if r.active else "Tidak dalam filter saat ini."
+        popup = (f'<div style="font-family:Inter,Arial;font-size:13px;line-height:1.5;min-width:190px">'
+                 f'<div style="font-weight:700;font-size:14px;color:#0F172A">{r.branch_name}</div>'
+                 f'<div style="color:#64748B;margin-bottom:6px">{r.city}, Sumatera Barat</div>{stats}'
+                 f'<div style="margin-top:8px"><a href="{_gmaps_url(r)}" target="_blank" style="color:#1A73E8;font-weight:600">Buka di Google Maps ↗</a></div></div>')
+        icon_html = (f'<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);width:120px">'
+                     f'{_pin_svg(col, int(size), not r.active)}'
+                     f'<div style="margin-top:2px;background:#fff;border-radius:6px;padding:1px 7px;font:600 12px Inter,Arial;color:#202124;'
+                     f'box-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap;opacity:{1 if r.active else .6}">{r.city}</div></div>')
+        folium.Marker([r.latitude, r.longitude], tooltip=r.city, popup=folium.Popup(popup, max_width=260),
+                      icon=folium.DivIcon(html=icon_html, icon_size=(0, 0), icon_anchor=(0, 0))).add_to(m)
+    m.fit_bounds([[src.latitude.min() - .12, src.longitude.min() - .12], [src.latitude.max() + .12, src.longitude.max() + .12]])
+    Fullscreen(position="topright", title="Layar penuh", title_cancel="Keluar layar penuh").add_to(m)
+    folium.LayerControl(position="topright", collapsed=True).add_to(m)
+    out = st_folium(m, height=h, use_container_width=True, returned_objects=["last_object_clicked_tooltip"], key=key)
+    city = (out or {}).get("last_object_clicked_tooltip")
+    seen = st.session_state.get(key + "_seen")
+    if city in BRANCH_COLORS and city != seen:
+        st.session_state[key + "_seen"] = city
+        if st.session_state.get("branch") != city:
+            st.session_state["_pending_branch"] = city
+            st.rerun()
+
+
+def map_figure(c: Ctx, h=380, base="Offline"):
+    """Peta offline (tanpa internet): peta dasar ilustrasi + pin cabang; klik pin untuk fokus."""
+    import base64, json
+    from core import ASSETS
+    meta = json.load(open(ASSETS / "basemap_sumbar.json"))
+    b64 = base64.b64encode((ASSETS / "basemap_sumbar.png").read_bytes()).decode()
+    src = _branch_info(c)
     src["info"] = [f"<b>{r.branch_name}</b><br>{r.city}<br>Pendapatan {rp_short(r.revenue)}<br>Pesanan {num(r.n, 0) if r.n == r.n else '–'}"
-                   f"<br>Terlambat {num(r.late * 100) if r.late == r.late else '–'}%<br>Rating {num(rt.get(r.city, np.nan), 2)}"
-                   for r in src.itertuples()]
-    active = set(c.cities)
+                   f"<br>Terlambat {num(r.late * 100) if r.late == r.late else '–'}%<br>Rating {num(r.rating, 2)}" for r in src.itertuples()]
     fig = go.Figure()
     for r in src.itertuples():
-        on = r.city in active
-        size = 22 + 38 * (r.revenue / max(src.revenue.max(), 1))
+        size = 20 + 22 * (r.revenue / max(src.revenue.max(), 1))
         col = BRANCH_COLORS[r.city]
-        fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", name=r.city,
-                                    marker=dict(size=size * 1.9, color=col, opacity=.16 if on else .05), hoverinfo="skip", showlegend=False))
+        fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", marker=dict(size=size + 8, color="#FFFFFF",
+                                    opacity=.95 if r.active else .5), hoverinfo="skip", showlegend=False))
         fig.add_trace(go.Scattermap(lat=[r.latitude], lon=[r.longitude], mode="markers", name=r.city, customdata=[r.city],
-                                    marker=dict(size=size, color=col, opacity=.95 if on else .35),
-                                    hovertemplate=r.info + "<extra></extra>"))
-    dark_bg = {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#EAF1F8"}}]}
-    fig.update_layout(map=dict(style="carto-positron" if base == "Peta jalan" else dark_bg,
-                               center=dict(lat=-0.62, lon=100.25), zoom=7.55 if h < 350 else 8.1),
+                                    marker=dict(size=size, color=col, opacity=1 if r.active else .4), hovertemplate=r.info + "<extra></extra>"))
+    style_json = {"version": 8, "sources": {"bm": {"type": "image", "url": "data:image/png;base64," + b64,
+                  "coordinates": [[meta["lon0"], meta["lat1"]], [meta["lon1"], meta["lat1"]], [meta["lon1"], meta["lat0"]], [meta["lon0"], meta["lat0"]]]}},
+                  "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#AADAFF"}},
+                             {"id": "bm", "type": "raster", "source": "bm"}]}
+    fig.update_layout(map=dict(style=style_json, center=dict(lat=-0.60, lon=100.27), zoom=8.0 if h < 350 else 8.4),
                       showlegend=False, clickmode="event+select")
     return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
 
 
-def _pick_branch_from_map():
-    ev = st.session_state.get("map_pick")
-    try:
-        pts = ev["selection"]["points"]
-    except (TypeError, KeyError):
-        pts = []
-    for pt in pts:
-        cd = pt.get("customdata")
-        city = cd[0] if isinstance(cd, list) else cd
-        if city in BRANCH_COLORS:
-            st.session_state.branch = city
-            st.session_state.branch_w = city
-            return
+def map_widget(c: Ctx, h, key):
+    mode = st.session_state.get(key + "_mode") or "Peta interaktif"
+    if mode == "Peta interaktif":
+        map_interactive(c, h, key + "_fol")
+        st.caption("Klik pin untuk info cabang dan tautan Google Maps · ganti ke satelit lewat ikon lapisan di kanan atas.")
+    else:
+        chart(map_figure(c, h), key=key + "_off", on_select=lambda: _pick_branch_from_map(key + "_off"), selection_mode="points")
+        st.caption("Mode offline: peta ilustrasi, tidak butuh internet. Klik lingkaran untuk fokus ke cabang.")
 
 
 def branch_list(c: Ctx):
@@ -198,14 +251,14 @@ def overview(c: Ctx):
     with a, st.container(border=True):
         hc, sc = st.columns([3, 2], vertical_alignment="center")
         with hc:
-            card_header("Peta cabang", "PB-12", "Ukuran lingkaran = pendapatan. Klik lingkaran untuk fokus ke cabang itu.")
-        base = sc.segmented_control("Latar peta", ["Peta jalan", "Polos"], default="Peta jalan", key="map_base_ov",
-                                    label_visibility="collapsed")
-        chart(map_figure(c, 300, base=base or "Peta jalan"), key="map_pick", on_select=_pick_branch_from_map, selection_mode="points")
+            card_header("Peta cabang", "PB-12", "Ukuran pin = pendapatan. Klik pin untuk info dan fokus ke cabang itu.")
+        sc.segmented_control("Latar peta", ["Peta interaktif", "Offline"], default="Peta interaktif", key="map_ov_mode",
+                             label_visibility="collapsed")
+        map_widget(c, 340, "map_ov")
         branch_list(c)
         if st.session_state.get("branch") != "Semua cabang":
             if st.button("Tampilkan semua cabang", icon=":material/storefront:", width="stretch"):
-                st.session_state.branch = "Semua cabang"; st.session_state.branch_w = "Semua cabang"
+                st.session_state["_pending_branch"] = "Semua cabang"
                 st.rerun()
     with b, st.container(border=True):
         card_header("Pencapaian target", "KPI")
@@ -507,18 +560,17 @@ def branch_map(c: Ctx):
     with a, st.container(border=True):
         hc, sc = st.columns([3, 2], vertical_alignment="center")
         with hc:
-            card_header("Peta cabang Crevettes", "PB-12", "Ukuran lingkaran = pendapatan. Klik lingkaran untuk fokus ke satu cabang.")
-        base = sc.segmented_control("Latar peta", ["Peta jalan", "Polos"], default="Peta jalan", key="map_base_pg",
-                                    label_visibility="collapsed")
-        chart(map_figure(c, 470, base=base or "Peta jalan"), key="map_pick", on_select=_pick_branch_from_map, selection_mode="points")
-        st.caption("Latar peta jalan butuh internet (CARTO/OpenStreetMap). Pilih “Polos” bila sedang offline.")
+            card_header("Peta cabang Crevettes", "PB-12", "Ukuran pin = pendapatan. Klik pin untuk info, satelit, dan Google Maps.")
+        sc.segmented_control("Latar peta", ["Peta interaktif", "Offline"], default="Peta interaktif", key="map_pg_mode",
+                             label_visibility="collapsed")
+        map_widget(c, 500, "map_pg")
     with b:
         with st.container(border=True):
             card_header("Daftar cabang", "klik peta atau sidebar")
             branch_list(c)
             if st.session_state.get("branch") != "Semua cabang":
                 if st.button("Tampilkan semua cabang", icon=":material/storefront:", width="stretch", key="all_pg"):
-                    st.session_state.branch = "Semua cabang"; st.session_state.branch_w = "Semua cabang"
+                    st.session_state["_pending_branch"] = "Semua cabang"
                     st.rerun()
         with st.container(border=True):
             card_header("Pendapatan & laba kotor", "")
