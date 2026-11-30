@@ -155,29 +155,90 @@ def map_figure(c: Ctx, h=380, base="Offline"):
     return style(fig, h, False).update_layout(margin=dict(l=0, r=0, t=0, b=0))
 
 
-def map_google(c: Ctx, h, key):
+ALL_LOC = "Semua cabang"
+
+
+def _gmaps_embed(c: Ctx, pick):
+    """URL sematan Google Maps (tanpa API key). Satu cabang = pin berlabel; semua cabang = rute A-B-C."""
+    from urllib.parse import quote
+    br = c.br.set_index("city")
+    if pick == ALL_LOC:
+        pts = [f"{r.latitude},{r.longitude}" for r in c.br.itertuples()]
+        return f"https://maps.google.com/maps?saddr={pts[0]}&daddr={'+to:'.join(pts[1:])}&hl=id&output=embed"
+    r = br.loc[pick]
+    return f"https://maps.google.com/maps?q={r.latitude},{r.longitude}({quote(r.branch_name)})&hl=id&z=16&output=embed"
+
+
+def _loc_buttons(c: Ctx, key):
+    """Tombol pilih lokasi: klik = peta pindah ke cabang itu."""
+    k = key + "_loc"
+    if k not in st.session_state or st.session_state[k] is None:
+        st.session_state[k] = c.cities[0] if len(c.cities) == 1 else ALL_LOC
+    sub = {ALL_LOC: "", "Padang": "Pantai Purus", "Pariaman": "Gandoriah", "Bukittinggi": "Jam Gadang"}
+    for opt in [ALL_LOC, *BRANCH_COLORS]:
+        sel = st.session_state[k] == opt
+        st.button(f"**{opt}**" + (f" · {sub[opt]}" if sub[opt] else ""), key=f"{k}_{opt}", width="stretch",
+                  type="primary" if sel else "secondary",
+                  icon=":material/storefront:" if opt == ALL_LOC else ":material/location_on:",
+                  on_click=lambda o=opt: st.session_state.__setitem__(k, o))
+    return st.session_state[k]
+
+
+def _loc_stats(c: Ctx, pick):
+    """Ringkasan singkat lokasi yang dipilih (untuk mengisi panel kanan peta)."""
+    g = c.OC.groupby("city").agg(rev=("revenue", "sum"), n=("order_id", "count"), late=("is_late", "mean"))
+    rows = [pick] if pick != ALL_LOC else list(BRANCH_COLORS)
+    html = '<div class="locs">'
+    for city in rows:
+        col = BRANCH_COLORS[city]
+        if city in g.index:
+            r = g.loc[city]
+            html += (f'<div class="ls"><i style="background:{col}"></i><b>{city}</b>'
+                     f'<span class="rv">{rp_short(r.rev)}</span><span class="sm">{num(r.n, 0)} pesanan · {num(r.late * 100)}% telat</span></div>')
+        else:
+            html += f'<div class="ls off"><i style="background:{col}"></i><b>{city}</b><span class="sm">tidak dalam filter</span></div>'
+    st.html(html + "</div>")
+
+
+def map_google(c: Ctx, h, key, side=False):
     """Google Maps asli (sematan tanpa API key): peta jalan, satelit, nama tempat, dan rute seperti biasa."""
     import streamlit.components.v1 as components
-    cities = list(BRANCH_COLORS)
-    default = c.cities[0] if len(c.cities) == 1 else cities[0]
-    pick = st.segmented_control("Lokasi Google Maps", cities, default=default, key=key + "_loc",
-                                label_visibility="collapsed") or default
-    r = c.br.set_index("city").loc[pick]
-    url = f"https://maps.google.com/maps?q={r.latitude},{r.longitude}&hl=id&z=15&output=embed"
-    components.html(f'<iframe src="{url}" width="100%" height="{h}" style="border:0;border-radius:14px" loading="lazy" '
-                    f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps {r.branch_name}"></iframe>', height=h + 6)
-    b1, b2 = st.columns(2)
-    b1.link_button(f"Buka {pick} di Google Maps", f"https://www.google.com/maps/search/?api=1&query={r.latitude},{r.longitude}",
-                   icon=":material/open_in_new:", width="stretch")
-    b2.link_button("Rute Padang → Pariaman → Bukittinggi",
-                   "https://www.google.com/maps/dir/" + "/".join(f"{x.latitude},{x.longitude}" for x in c.br.itertuples()),
-                   icon=":material/directions_car:", width="stretch")
+    if side:
+        m, r = st.columns([2.2, 1], gap="medium")
+        with r:
+            st.html('<div class="loc-h">Pilih lokasi</div>')
+            pick = _loc_buttons(c, key)
+            _loc_stats(c, pick)
+    else:
+        m = st.container()
+        cities = [ALL_LOC, *BRANCH_COLORS]
+        k = key + "_seg"
+        default = c.cities[0] if len(c.cities) == 1 else ALL_LOC
+        pick = st.segmented_control("Lokasi Google Maps", cities, default=default, key=k,
+                                    label_visibility="collapsed") or default
+    with m:
+        title = pick if pick == ALL_LOC else c.br.set_index("city").branch_name[pick]
+        components.html(f'<iframe src="{_gmaps_embed(c, pick)}" width="100%" height="{h}" style="border:0;border-radius:14px" '
+                        f'loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps {title}"></iframe>',
+                        height=h + 6)
+        b1, b2 = st.columns(2)
+        if pick == ALL_LOC:
+            b1.link_button("Buka di Google Maps", "https://www.google.com/maps/search/?api=1&query=Crevettes",
+                           icon=":material/open_in_new:", width="stretch")
+        else:
+            r = c.br.set_index("city").loc[pick]
+            b1.link_button(f"Buka {pick} di Google Maps", f"https://www.google.com/maps/search/?api=1&query={r.latitude},{r.longitude}",
+                           icon=":material/open_in_new:", width="stretch")
+        b2.link_button("Rute Padang → Pariaman → Bukittinggi",
+                       "https://www.google.com/maps/dir/" + "/".join(f"{x.latitude},{x.longitude}" for x in c.br.itertuples()),
+                       icon=":material/directions_car:", width="stretch")
+    return pick
 
 
-def map_widget(c: Ctx, h, key):
+def map_widget(c: Ctx, h, key, side=False):
     mode = st.session_state.get(key + "_mode") or "Google Maps"
     if mode == "Google Maps":
-        map_google(c, h, key)
+        map_google(c, h, key, side)
         st.caption("Peta Google Maps asli: geser, zoom, dan ganti ke satelit seperti biasa. Butuh internet.")
     elif mode == "Semua pin":
         try:
@@ -268,20 +329,24 @@ def overview(c: Ctx):
                          go.Bar(x=m.bulan, y=m.cogs, name="Food cost", marker=dict(color="#3B82F6", cornerradius=6))])
         fig.update_layout(barmode="group", bargap=.35, bargroupgap=.12)
         rp_axis(fig, "y")
-        chart(style(fig, 270))
+        chart(style(fig, 380))
 
-    a, b = st.columns([3, 2], gap="medium")
-    with a, card_box():
-        card_header("Peta cabang", "PB-12", "Google Maps asli per cabang, atau semua pin sekaligus.")
+    with card_box():
+        card_header("Peta cabang", "PB-12", "Klik cabang di kanan, peta Google Maps langsung pindah ke lokasinya.")
         st.segmented_control("Latar peta", ["Google Maps", "Semua pin", "Offline"], default="Google Maps", key="map_ov_mode",
                              label_visibility="collapsed")
-        map_widget(c, 340, "map_ov")
-        branch_list(c)
+        if (st.session_state.get("map_ov_mode") or "Google Maps") == "Google Maps":
+            map_widget(c, 430, "map_ov", side=True)
+        else:
+            map_widget(c, 470, "map_ov")
+            branch_list(c)
         if st.session_state.get("branch") != "Semua cabang":
             if st.button("Tampilkan semua cabang", icon=":material/storefront:", width="stretch"):
                 st.session_state["_pending_branch"] = "Semua cabang"
                 st.rerun()
-    with b, card_box():
+
+    a, b = st.columns(2, gap="medium")
+    with a, card_box():
         card_header("Pencapaian target", "KPI")
         items = [
             ("Pendapatan/hari", K["rev"] / c.n_days, TARGETS["rev_day"] * len(c.cities) / 3, True, rp_short),
@@ -301,20 +366,6 @@ def overview(c: Ctx):
         st.html(html + "</div>")
         st.caption("Hijau = target tercapai · kuning = ≥ 85% · merah = di bawah 85%.")
 
-    a, b = st.columns([3, 2], gap="medium")
-    with a, card_box():
-        card_header("Pesanan terbaru", "8 terakhir")
-        last = c.O.sort_values("order_datetime", ascending=False).head(8)
-        tcls = {"Dine-in": "din", "Takeaway": "tak", "Delivery": "del"}
-        rows = ""
-        for r in last.itertuples():
-            pill = ('<span class="st-pill cx">Dibatalkan</span>' if r.status == "Cancelled" else
-                    '<span class="st-pill late">Terlambat</span>' if r.is_late else '<span class="st-pill ok">Tepat waktu</span>')
-            rows += (f"<tr><td style='white-space:nowrap'>{r.order_datetime:%d/%m %H:%M}</td><td>{r.city}</td>"
-                     f'<td><span class="st-pill {tcls[r.order_type]}">{r.order_type}</span></td>'
-                     f'<td class="n">Rp{num(r.revenue, 0)}</td><td>{pill}</td></tr>')
-        st.html('<div style="overflow-x:auto"><table class="t"><thead><tr><th>Waktu</th><th>Cabang</th><th>Tipe</th>'
-                f'<th class="n">Nilai</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>')
     with b, card_box():
         al = insights(c)
         card_header("Insight otomatis", f"{len(al)} peringatan", "Aturan bisnis Bab I.7.")
@@ -328,6 +379,20 @@ def overview(c: Ctx):
                      f'<div class="at"><b style="color:{c2}">{t}</b><span>{txt}</span></div>'
                      f'<a href="/{link}" target="_self" style="color:#2563EB;font-size:12.5px;white-space:nowrap">{cta} →</a></div>')
         st.html(html or '<div class="banner success"><b>Aman.</b> Tidak ada aturan yang terlanggar.</div>')
+
+    with card_box():
+        card_header("Pesanan terbaru", "8 terakhir")
+        last = c.O.sort_values("order_datetime", ascending=False).head(8)
+        tcls = {"Dine-in": "din", "Takeaway": "tak", "Delivery": "del"}
+        rows = ""
+        for r in last.itertuples():
+            pill = ('<span class="st-pill cx">Dibatalkan</span>' if r.status == "Cancelled" else
+                    '<span class="st-pill late">Terlambat</span>' if r.is_late else '<span class="st-pill ok">Tepat waktu</span>')
+            rows += (f"<tr><td style='white-space:nowrap'>{r.order_datetime:%d/%m %H:%M}</td><td>{r.city}</td>"
+                     f'<td><span class="st-pill {tcls[r.order_type]}">{r.order_type}</span></td>'
+                     f'<td class="n">Rp{num(r.revenue, 0)}</td><td>{pill}</td></tr>')
+        st.html('<div style="overflow-x:auto"><table class="t"><thead><tr><th>Waktu</th><th>Cabang</th><th>Tipe</th>'
+                f'<th class="n">Nilai</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 # ================================================================== ORDERS & KITCHEN

@@ -180,6 +180,19 @@ h1, h2, h3, h4 {{ color:{BRAND['ink']}; letter-spacing:-0.01em; }}
 .tg .bar {{ flex:1; height:8px; background:#EEF2F7; border-radius:99px; overflow:hidden; }}
 .tg .bar i {{ display:block; height:100%; border-radius:99px; }}
 .tg .p {{ width:44px; text-align:right; color:{BRAND['ink']}; font-weight:600; }}
+/* kartu dalam satu baris sama tinggi, tidak ada ruang kosong di bawah */
+[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-card_"]) {{ align-self:stretch; display:flex; flex-direction:column; }}
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"]:has(> [data-testid="stLayoutWrapper"] > [class*="st-key-card_"]) {{ flex:1 1 auto; }}
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> [class*="st-key-card_"]) {{ flex:1 1 auto; display:flex; flex-direction:column; }}
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-card_"] {{ flex:1 1 auto; }}
+.loc-h {{ font:600 13px Inter,sans-serif; color:{BRAND['muted']}; text-transform:uppercase; letter-spacing:.06em; margin:2px 0 -4px; }}
+[class*="st-key-map_ov_loc_"] button {{ justify-content:flex-start; min-height:44px; border-radius:12px; }}
+[class*="st-key-map_ov_loc_"] button[kind="primary"] {{ background:linear-gradient(90deg,#22B8F0,#0A8BD6); border:0; box-shadow:0 6px 16px rgba(10,139,214,.28); }}
+.locs {{ display:flex; flex-direction:column; gap:8px; margin-top:4px; font-family:Inter,sans-serif; }}
+.locs .ls {{ display:grid; grid-template-columns:10px 1fr auto; column-gap:10px; align-items:center; padding:10px 12px; border:1px solid #E5EAF2; border-radius:12px; background:#F8FAFC; }}
+.locs .ls i {{ width:10px; height:10px; border-radius:50%; grid-row:span 2; }}
+.locs .ls b {{ font-size:13.5px; color:{BRAND['ink']}; }} .locs .ls .rv {{ font-weight:700; font-size:14px; color:{BRAND['ink']}; text-align:right; }}
+.locs .ls .sm {{ grid-column:2 / 4; font-size:12px; color:{BRAND['muted']}; }} .locs .ls.off {{ opacity:.5; }}
 .mini {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:4px; }}
 .mini .m {{ border:1px solid #E5EAF2; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; background:#F8FAFC; }}
 .mini .m.off {{ opacity:.5; }}
